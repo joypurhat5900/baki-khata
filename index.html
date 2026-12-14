@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="bn">
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>বাকির খাতা</title>
+<meta name="claude:search" content="দোকানের বাকির হিসাব রাখার বাংলা অ্যাপ। ক্রেতা যোগ করা, বাকি ও জমা লেখা, মোট পাওনা দেখা যায়। A Bengali shop credit ledger, like a digital khata.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&family=Tiro+Bangla&display=swap">
+<style>
+:root{--bg:#eef3f2;--card:#fff;--ink:#15282b;--mute:#647678;--red:#c0392b;--green:#11805a;--line:#dbe5e3;--top:#0d5c63;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1718;--card:#192426;--ink:#e6efee;--mute:#97abad;--red:#ff8a7d;--green:#5fd0a4;--line:#2d3d40;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1718;--card:#192426;--ink:#e6efee;--mute:#97abad;--red:#ff8a7d;--green:#5fd0a4;--line:#2d3d40;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Hind Siliguri',sans-serif}
+main{max-width:520px;margin:auto;padding:12px 12px 90px}
+header{background:var(--top);color:#fff;border-radius:18px;padding:14px 18px}
+h1{margin:0;font-size:1.1rem}h2{margin:8px 0;font-size:1.3rem}
+.sum{display:flex;gap:10px;margin-top:8px}.sum div{flex:1;background:#ffffff22;border-radius:12px;padding:6px 12px}.sum b{display:block;font-size:1.5rem}
+input,button,.btn{font:inherit;border-radius:12px;border:1px solid var(--line);padding:11px 14px;background:var(--card);color:var(--ink);min-width:0;text-decoration:none}
+button,.btn{cursor:pointer;font-weight:600}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;margin:10px 0}.row>input,.row>.grow{flex:1;width:100%;text-align:center}
+.main{background:var(--top);color:#fff;border:0}
+#new{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));border-radius:40px;box-shadow:0 4px 14px #0005}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:12px;background:var(--card);border-bottom:1px solid var(--line);padding:12px;cursor:pointer}
+li>div{flex:1;min-width:0}.av{width:44px;height:44px;border-radius:14px;background:var(--line);display:grid;place-items:center;font-weight:600}
+small{color:var(--mute);display:block}.due{color:var(--red)}.paid{color:var(--green)}#msg{color:var(--mute)}
+[hidden]{display:none!important}
+</style>
+<main id="lock">
+<h2 id="pt"></h2>
+<div class="row"><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="পিন" style="flex:1"><button id="go">ঠিক আছে</button></div>
+<p id="pm" role="status"></p>
+</main>
+<main id="app" hidden>
+<section id="home">
+<header><h1>বাকির খাতা</h1><div class="sum"><div>পাবো<b id="total">…</b></div><div>দেবো<b id="owe">…</b></div></div></header>
+<div class="row"><input id="find" placeholder="🔍 নাম বা নম্বর খুঁজুন"></div>
+<div id="form" hidden><div class="row"><input id="name" placeholder="ক্রেতার নাম"></div><div class="row"><input id="phone" type="tel" placeholder="মোবাইল (ঐচ্ছিক)"></div><div class="row"><button id="add" class="main grow" disabled>যোগ করুন</button></div></div>
+<p id="count"></p><ul id="list"></ul>
+<button id="new" class="main">+ নতুন ক্রেতা</button>
+</section>
+<section id="one" hidden>
+<div class="row"><button id="back" aria-label="ফিরে যান">←</button><h2 id="who" class="grow"></h2></div>
+<p id="bal"></p>
+<div class="row"><a id="call" class="btn grow">📞 কল</a><a id="wa" class="btn grow" target="_blank" rel="noopener">🔔 তাগাদা</a></div>
+<div class="row"><input id="give" inputmode="decimal" placeholder="৳ দিলাম"><input id="got" inputmode="decimal" placeholder="৳ পেলাম"></div>
+<div class="row"><input id="note" placeholder="বিবরণ"></div>
+<div class="row"><input id="date" type="date" aria-label="তারিখ"></div>
+<div class="row"><button id="ok" class="main grow">নিশ্চিত</button></div>
+<div class="row"><a id="share" class="btn main grow" target="_blank" rel="noopener" hidden>🔗 গ্রাহককে হিসাবের লিংক পাঠান</a></div>
+<ul id="hist"></ul>
+<div class="row"><button id="undo">শেষ এন্ট্রি মুছুন</button><button id="del" class="due">ক্রেতা মুছুন</button></div>
+</section>
+<p id="msg" role="status">খাতা খোলা হচ্ছে…</p>
+</main>
+<script>
+if(location.hash.startsWith('#s=')){
+ const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
+ const tk=n=>'৳'+n.toLocaleString('bn-BD'),m=document.createElement('main');
+ try{
+  const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+  const h=document.createElement('header');h.append(el('h1',d.n),el('h2',(d.b<0?'অগ্রিম জমা ':'বাকি ')+tk(Math.abs(d.b))),el('div',new Date(d.at).toLocaleDateString('bn-BD',{dateStyle:'medium'})+' পর্যন্ত হিসাব'));
+  const u=document.createElement('ul');
+  d.t.forEach(([a,n,t])=>{const li=el('li',''),l=el('div',n||(a>0?'বাকি':'জমা'));l.append(el('small',new Date(t).toLocaleDateString('bn-BD',{dateStyle:'medium'})));li.append(l,el('b',(a>0?'+':'−')+tk(Math.abs(a)),a>0?'due':'paid'));u.append(li)});
+  m.append(h,u);
+ }catch(e){m.textContent='লিংকটি ঠিক নেই। দোকানদারের কাছ থেকে নতুন লিংক নিন।'}
+ document.querySelectorAll('main').forEach(x=>x.remove());document.body.append(m);
+}
+addEventListener('hashchange',()=>location.reload());
+</script>
+<script>
+if(location.hash.startsWith('#s='))throw 0;
+const $=id=>document.getElementById(id);
+let people={},cur=null,col=null,ready=false,armed=null;
+const tk=n=>'৳'+n.toLocaleString('bn-BD',{maximumFractionDigits:2});
+const bal=p=>Math.round(p.tx.reduce((s,t)=>s+t.a,0)*100)/100;
+const num=s=>Number(s.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/,/g,'').trim());
+const label=n=>n<0?'অগ্রিম '+tk(-n):'বাকি '+tk(n);
+function row(left,sub,right,cls){const li=document.createElement('li'),a=document.createElement('div'),s=document.createElement('small'),b=document.createElement('b');a.textContent=left;s.textContent=sub;a.append(s);b.textContent=right;b.className=cls;li.append(a,b);return li}
+const today=()=>new Date().toLocaleDateString('en-CA');
+function draw(){
+ if(!ready)return;
+ const all=Object.values(people);
+ $('total').textContent=tk(all.reduce((s,p)=>s+Math.max(0,bal(p)),0));$('owe').textContent=tk(all.reduce((s,p)=>s+Math.max(0,-bal(p)),0));$('count').textContent='ক্রেতা '+all.length.toLocaleString('bn-BD')+' জন';
+ const q=$('find').value.trim().toLowerCase();
+ const items=Object.entries(people).filter(([,p])=>(p.name+' '+p.phone).toLowerCase().includes(q)).sort((a,b)=>bal(b[1])-bal(a[1]));
+ $('list').replaceChildren(...items.map(([id,p])=>{const li=row(p.name,p.phone,label(bal(p)),bal(p)>0?'due':'paid');const av=document.createElement('span');av.className='av';av.textContent=[...p.name][0];li.prepend(av);li.tabIndex=0;li.onclick=()=>open(id);li.onkeydown=e=>{if(e.key=='Enter')open(id)};return li}));
+ if(!items.length)$('list').textContent=q?'কাউকে পাওয়া যায়নি।':'এখনো কোনো ক্রেতা নেই। উপরে নাম লিখে যোগ করুন।';
+ const p=people[cur];
+ $('home').hidden=!!p;$('one').hidden=!p;
+ if(!p)return;
+ $('who').textContent=p.name;
+ if(!window.claude){const bytes=new TextEncoder().encode(JSON.stringify({n:p.name,b:bal(p),at:Date.now(),t:p.tx.slice(-30).reverse().map(t=>[t.a,t.n,t.d])}));
+  const link=location.href.split('#')[0]+'#s='+btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_');
+  const num2=p.phone.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'').replace(/^0/,'880');
+  $('share').hidden=false;$('share').href='https://wa.me/'+num2+'?text='+encodeURIComponent('আপনার বাকির হিসাব: '+link)}
+ let n=p.phone.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'');if(n.startsWith('0'))n='88'+n;
+ $('call').hidden=!n;$('call').href='tel:+'+n;$('wa').hidden=!n||bal(p)<=0;$('wa').href='https://wa.me/'+n+'?text='+encodeURIComponent('আপনার কাছে আমাদের দোকানের বাকি '+tk(bal(p))+'। সময়মতো পরিশোধ করলে খুশি হব।');
+ $('bal').textContent=label(bal(p));$('bal').className=bal(p)>0?'due':'paid';
+ $('hist').replaceChildren(...p.tx.slice().reverse().map(t=>row(t.n||(t.a>0?'বাকি':'জমা'),new Date(t.d).toLocaleString('bn-BD',{dateStyle:'medium'}),(t.a>0?'+':'−')+tk(Math.abs(t.a)),t.a>0?'due':'paid')));
+}
+function open(id){cur=id;$('give').value=$('got').value=$('note').value='';$('date').value=today();disarm();draw()}
+function disarm(){armed=null;$('del').textContent='ক্রেতা মুছুন';$('undo').textContent='শেষ এন্ট্রি মুছুন'}
+let busy=false;
+async function save(id,p){
+ if(busy)return false;busy=true;
+ try{
+  if(col){p?await col.doc(id).set(p):await col.doc(id).delete()}
+  const next={...people};p?next[id]=p:delete next[id];
+  if(!col)localStorage.setItem('khata',JSON.stringify(next));
+  people=next;$('msg').textContent='সেভ হয়েছে।';draw();return true;
+ }catch(e){$('msg').textContent='সেভ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';return false}
+ finally{busy=false}
+}
+$('add').onclick=async()=>{const name=$('name').value.trim();if(!name){$('msg').textContent='আগে ক্রেতার নাম লিখুন।';return}
+ if(await save('c'+Date.now(),{name,phone:$('phone').value.trim(),tx:[]})){$('name').value=$('phone').value='';$('form').hidden=true}};
+$('new').onclick=()=>{$('form').hidden=!$('form').hidden;if(!$('form').hidden)$('name').focus()};
+$('ok').onclick=async()=>{const p=people[cur],n=$('note').value.trim(),day=$('date').value,d=!day||day===today()?Date.now():new Date(day+'T12:00').getTime();
+ const tx=[];for(const [id,sign] of [['give',1],['got',-1]]){const v=$(id).value.trim();if(!v)continue;const a=num(v);if(!(a>0)){$('msg').textContent='সঠিক টাকার অঙ্ক লিখুন।';return}tx.push({a:a*sign,n,d})}
+ if(!tx.length){$('msg').textContent='দিলাম বা পেলাম-এ টাকা লিখুন।';return}
+ if(await save(cur,{...p,tx:[...p.tx,...tx]}))$('give').value=$('got').value=$('note').value=''};
+$('back').onclick=()=>open(null);$('find').oninput=draw;
+$('undo').onclick=async()=>{const p=people[cur];if(!p.tx.length)return;if(armed!='u'){disarm();armed='u';$('undo').textContent='নিশ্চিত? আবার চাপুন';return}disarm();await save(cur,{...p,tx:p.tx.slice(0,-1)})};
+$('del').onclick=async()=>{if(armed!='d'){disarm();armed='d';$('del').textContent='নিশ্চিত? আবার চাপুন';return}disarm();if(await save(cur,null))open(null)};
+function go(text){ready=true;$('add').disabled=false;$('msg').textContent=text;draw()}
+function local(){col=null;try{people=JSON.parse(localStorage.getItem('khata'))||{}}catch(e){}go('হিসাব শুধু এই ফোনের ব্রাউজারে সেভ হবে।')}
+let saved=null;
+try{saved=localStorage.getItem('pin')}catch(e){}
+function lock(){$('app').hidden=true;$('lock').hidden=false;$('pin').value='';$('pm').textContent='';$('pt').textContent=saved?'পিন দিন':'নতুন ৪ সংখ্যার পিন দিন'}
+$('go').onclick=()=>{
+ const v=$('pin').value.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+ if(!/^\d{4}$/.test(v)){$('pm').textContent='৪টি সংখ্যা লিখুন।';return}
+ if(!saved){saved=v;try{localStorage.setItem('pin',v)}catch(e){}}
+ else if(v!==saved){$('pm').textContent='ভুল পিন। আবার চেষ্টা করুন।';$('pin').value='';return}
+ $('lock').hidden=true;$('app').hidden=false;
+};
+$('pin').onkeydown=e=>{if(e.key=='Enter')$('go').click()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
+lock();
+(async()=>{
+ const slow=setTimeout(()=>{if(!ready)$('msg').textContent='খাতা খুলতে দেরি হচ্ছে। ইন্টারনেট দেখে পেজটি আবার খুলুন।'},10000);
+ const db=window.claude?await claude.use('db'):null,user=window.claude?await claude.use('user'):null;
+ const uid=user?await user.id():null;
+ if(!db||!uid){clearTimeout(slow);local();return}
+ col=db.collection('data/users/'+uid);
+ col.onSnapshot(s=>{if(s.metadata.fromCache&&!ready)return;clearTimeout(slow);people={};s.docs.forEach(d=>people[d.id]=d.data());ready?draw():go('')},()=>{$('msg').textContent='খাতা লোড হয়নি। পেজটি আবার খুলুন।'});
+})();
+</script>
