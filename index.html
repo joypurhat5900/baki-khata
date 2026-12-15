@@ -26,6 +26,25 @@ li{display:flex;align-items:center;gap:12px;background:var(--card);border-bottom
 li>div{flex:1;min-width:0}.av{width:44px;height:44px;border-radius:14px;background:var(--line);display:grid;place-items:center;font-weight:600}
 small{color:var(--mute);display:block}.due{color:var(--red)}.paid{color:var(--green)}#msg{color:var(--mute)}
 [hidden]{display:none!important}
+
+:root{--bg:#f6f1ea;--card:#fffdf9;--ink:#2a1a33;--mute:#75687c;--line:#e4d9cf;--top:#3d1f4e;--hi:#f2a921}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17101c;--card:#241a2b;--ink:#f2eaf4;--mute:#b0a2b8;--line:#3d2f46;--top:#57306c}}
+:root[data-theme=dark]{--bg:#17101c;--card:#241a2b;--ink:#f2eaf4;--mute:#b0a2b8;--line:#3d2f46;--top:#57306c}
+#lock,#login:not([hidden]){display:flex;flex-direction:column;justify-content:center;min-height:75vh;text-align:center}
+#lock[hidden]{display:none}
+#lock input{text-align:center;letter-spacing:.6em;font-size:1.4rem}
+header{border-radius:20px 20px 0 0;padding-bottom:24px;margin-bottom:12px;-webkit-mask:radial-gradient(circle at 10px 100%,#0000 9px,#000 10px) -10px 0/20px 100%;mask:radial-gradient(circle at 10px 100%,#0000 9px,#000 10px) -10px 0/20px 100%}
+.sum div{border:1px dashed var(--hi);background:none}.sum b{color:var(--hi)}
+.main{background:var(--hi);color:#2a1a33}
+li{border:0;border-radius:4px 18px;margin-bottom:8px;box-shadow:0 1px 0 var(--line)}
+.av{border-radius:50%;background:var(--top);color:var(--hi)}
+#app{padding-bottom:110px}
+#dock{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:496px;margin:auto;display:flex;gap:6px;background:var(--top);padding:8px;border-radius:30px;box-shadow:0 6px 20px #0006}
+#dock button{flex:1;background:none;border:0;color:#fff;padding:8px 2px;font-size:.9rem}
+#dock #new{position:static;background:var(--hi);color:#2a1a33;border-radius:22px;box-shadow:none}
+#set summary{display:none}#app.s #home,#app.s #one,#app.s #login{display:none!important}
+#edit{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+#edit>div{background:var(--card);border-radius:20px;padding:16px;width:100%;max-width:400px}
 </style>
 <main id="lock">
 <h2 id="pt"></h2>
@@ -39,7 +58,6 @@ small{color:var(--mute);display:block}.due{color:var(--red)}.paid{color:var(--gr
 <div class="row"><input id="find" placeholder="🔍 নাম বা নম্বর খুঁজুন"></div>
 <div id="form" hidden><div class="row"><input id="name" placeholder="ক্রেতার নাম"></div><div class="row"><input id="phone" type="tel" placeholder="মোবাইল (ঐচ্ছিক)"></div><div class="row"><button id="add" class="main grow" disabled>যোগ করুন</button></div></div>
 <p id="count"></p><ul id="list"></ul>
-<button id="new" class="main">+ নতুন ক্রেতা</button>
 </section>
 <section id="one" hidden>
 <div class="row"><button id="back" aria-label="ফিরে যান">←</button><h2 id="who" class="grow"></h2></div>
@@ -53,12 +71,13 @@ small{color:var(--mute);display:block}.due{color:var(--red)}.paid{color:var(--gr
 <ul id="hist"></ul>
 <div class="row"><button id="undo">শেষ এন্ট্রি মুছুন</button><button id="del" class="due">ক্রেতা মুছুন</button></div>
 </section>
-<div class="row"><button id="out" hidden>লগআউট</button></div>
 <details id="set"><summary class="btn">⚙️ সেটিংস</summary>
 <h2>PIN পরিবর্তন</h2><div class="row"><input id="oldpin" type="password" inputmode="numeric" maxlength="4" placeholder="পুরনো PIN"><input id="newpin" type="password" inputmode="numeric" maxlength="4" placeholder="নতুন PIN"></div><div class="row"><button id="pinsave" class="main grow">PIN বদলান</button></div>
 <div id="pwbox" hidden><h2>পাসওয়ার্ড পরিবর্তন</h2><div class="row"><input id="oldpw" type="password" placeholder="পুরনো পাসওয়ার্ড"></div><div class="row"><input id="newpw" type="password" placeholder="নতুন পাসওয়ার্ড (৬+ অক্ষর)"></div><div class="row"><button id="pwsave" class="main grow">পাসওয়ার্ড বদলান</button></div></div>
 <p id="setmsg" role="status"></p></details>
 <p id="msg" role="status">খাতা খোলা হচ্ছে…</p>
+<div id="edit" hidden><div><h2>হিস্ট্রি এডিট</h2><div class="row"><select id="et" class="btn grow"><option value="1">দিলাম (বাকি)</option><option value="-1">পেলাম (জমা)</option></select></div><div class="row"><input id="ea" inputmode="decimal" aria-label="টাকা"></div><div class="row"><input id="en" placeholder="বিবরণ"></div><div class="row"><input id="ed" type="date" aria-label="তারিখ"></div><p id="em" role="status"></p><div class="row"><button id="es" class="main grow">সেভ</button><button id="ex" class="due">মুছুন</button><button id="ec">বাতিল</button></div></div></div>
+<nav id="dock"><button id="homebtn">🏠 হোম</button><button id="new">＋ ক্রেতা</button><button id="gear">⚙️ সেটিংস</button><button id="out" hidden>🚪 লগআউট</button></nav>
 </main>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
@@ -191,4 +210,18 @@ if(window.firebase&&firebase.apps.length){
   try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,$('oldpw').value));await u.updatePassword(n);$('setmsg').textContent='পাসওয়ার্ড বদলানো হয়েছে।';$('oldpw').value=$('newpw').value=''}
   catch(e){$('setmsg').textContent='বদলানো যায়নি। পুরনো পাসওয়ার্ড ও ইন্টারনেট দেখুন।'}};
 }
+let editing=null;
+$('hist').onclick=e=>{const li=e.target.closest('li');if(!li)return;const p=people[cur],i=p.tx.length-1-[...$('hist').children].indexOf(li),t=p.tx[i];
+ editing={id:cur,d:t.d,a:t.a,n:t.n,day:new Date(t.d).toLocaleDateString('en-CA')};$('ea').value=Math.abs(t.a);$('en').value=t.n;$('ed').value=editing.day;$('et').value=t.a>0?'1':'-1';$('em').textContent='';$('edit').hidden=false};
+const change=async remove=>{const p=people[editing.id],i=p?p.tx.findIndex(t=>t.d===editing.d&&t.a===editing.a&&t.n===editing.n):-1;
+ if(i<0){$('em').textContent='এন্ট্রিটি আর নেই।';return}
+ const tx=p.tx.slice();
+ if(remove)tx.splice(i,1);else{const a=num($('ea').value);if(!(a>0)){$('em').textContent='সঠিক টাকার অঙ্ক লিখুন।';return}
+  const day=$('ed').value;tx[i]={a:a*Number($('et').value),n:$('en').value.trim(),d:!day||day===editing.day?editing.d:new Date(day+'T12:00').getTime()}}
+ if(await save(editing.id,{...p,tx}))$('edit').hidden=true;else $('em').textContent='সেভ হয়নি।'};
+$('es').onclick=()=>change(false);$('ex').onclick=()=>{if($('ex').textContent!='নিশ্চিত?'){$('ex').textContent='নিশ্চিত?';return}$('ex').textContent='মুছুন';change(true)};
+$('ec').onclick=()=>{$('edit').hidden=true;$('ex').textContent='মুছুন'};
+const tab=s=>{$('app').classList.toggle('s',s);$('set').open=s;scrollTo(0,0)};
+$('gear').onclick=()=>tab(true);$('homebtn').onclick=()=>{tab(false);open(null)};
+$('new').addEventListener('click',()=>{tab(false);open(null);scrollTo(0,0)});
 </script>
