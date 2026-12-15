@@ -206,6 +206,21 @@ function drawReqs(){const box=$('reqs'),mk=(t,x,c)=>{const e=document.createElem
   no.onclick=async()=>{no.disabled=ok.disabled=true;try{await reqUpdate(r.id,'rejected')}catch(e){no.disabled=ok.disabled=false}};
   row.append(ok,no);w.append(row);return w}));
  $('homebtn').textContent='🏠 হোম'+(reqList.length?' ('+reqList.length.toLocaleString('bn-BD')+')':'')}
+const SHOP='কিবরিয়া ভ্যারাইটি স্টোর';
+function notify(p,tx){
+ const total=bal(p),when=new Date().toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'});
+ const lines=[SHOP,'প্রিয় '+p.name+', '+when+'-এর হিসাব:'];
+ tx.forEach(t=>lines.push((t.a>0?'বাকি লেখা হয়েছে: ':'জমা নেওয়া হয়েছে: ')+tk(Math.abs(t.a))+(t.n?' ('+t.n+')':'')));
+ lines.push(total>0?'মোট বাকি: '+tk(total):total<0?'মোট অগ্রিম জমা: '+tk(-total):'মোট বাকি: ৳০ (সব পরিশোধ)');
+ lines.push('ধন্যবাদ।');
+ const text=lines.join('\n'),n=p.phone.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'');
+ const o=document.createElement('div'),c=document.createElement('div'),mk=(t,x,k)=>{const e=document.createElement(t);e.textContent=x;if(k)e.className=k;return e};
+ o.className='sheet';const pre=mk('p',text);pre.style.whiteSpace='pre-line';
+ const r=mk('div','','row'),sms=mk('a','💬 SMS','btn main grow'),wa=mk('a','WhatsApp','btn grow'),skip=mk('button','বাদ দিন','grow');
+ sms.href='sms:'+n+'?&body='+encodeURIComponent(text);
+ wa.href='https://wa.me/'+n.replace(/^0/,'880')+'?text='+encodeURIComponent(text);wa.target='_blank';wa.rel='noopener';
+ skip.onclick=()=>o.remove();sms.onclick=wa.onclick=()=>setTimeout(()=>o.remove(),500);
+ r.append(sms,wa,skip);c.append(mk('h2','গ্রাহককে জানান'),pre,r);o.append(c);document.body.append(o)}
 const faces={};
 const face=id=>faces[id]||(faces[id]=Promise.resolve(photo.get(id)).catch(()=>{delete faces[id]}));
 function entryRow(t){
@@ -267,7 +282,7 @@ $('ok').onclick=async()=>{const p=people[cur],n=$('note').value.trim(),day=$('da
  if(!tx.length){$('msg').textContent='দিলাম বা পেলাম-এ টাকা লিখুন।';return}
  const f=$('pic').files[0],id=cur;$('ok').disabled=true;
  try{if(f){$('msg').textContent='ছবি সেভ হচ্ছে…';tx[0].i=await addPhoto(f)}
-  if(await save(id,{...p,tx:[...p.tx,...tx]}))$('give').value=$('got').value=$('note').value=$('pic').value='',fold();else drop(tx[0].i)}
+  {const np={...p,tx:[...p.tx,...tx]};if(await save(id,np)){$('give').value=$('got').value=$('note').value=$('pic').value='';fold();notify(np,tx)}else drop(tx[0].i)}}
  catch(e){$('msg').textContent='ছবি সেভ হয়নি।'}
  $('ok').disabled=false};
 $('back').onclick=()=>open(null);$('find').oninput=draw;
