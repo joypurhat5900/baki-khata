@@ -71,6 +71,11 @@ header{-webkit-mask:none;mask:none;border-radius:36px 8px 36px 8px;box-shadow:8p
 #who{font-size:2.1rem;line-height:1.25;overflow-wrap:anywhere}
 .kind{max-width:105px}.kind small{font-size:.75rem}
 #face{width:62px;height:62px;border-radius:18px 6px;object-fit:cover;align-self:center}
+
+#app{padding-right:12px}
+#dock{left:12px;right:12px;width:auto;margin:auto;flex-direction:row;border-radius:12px 30px;padding:8px}
+#dock button{flex:1;font-size:.9rem;padding:8px 2px}
+#dock #new{background:none;color:#fff;border-radius:0}
 </style>
 <main id="lock">
 <h2 id="pt"></h2>
@@ -122,12 +127,16 @@ if(location.hash.startsWith('#c=')){
  const bad=()=>m.textContent='হিসাব পাওয়া যায়নি। ইন্টারনেট দেখুন বা দোকানদারকে জানান।';
  try{firebase.firestore().collection('shares').doc(location.hash.slice(3)).onSnapshot(x=>{
   const d=x.data();if(!d){bad();return}
-  const h=document.createElement('header');h.append(el('h1',d.name),el('h2',(d.bal<0?'অগ্রিম জমা ':'বাকি ')+tk(Math.abs(d.bal))));
-  const u=document.createElement('ul');
+  const h=document.createElement('header');h.append(el('h1','বাকির খাতা'),el('div','আপনার হিসাব'));
+  const top=el('div','','row'),who=el('h2',d.name,'grow');who.id='who';
+  if(d.pic){const face=new Image();face.id='face';face.alt='ছবি';face.hidden=true;top.append(face);firebase.firestore().collection('photos').doc(d.pic).get().then(r=>{face.src=r.data().data;face.hidden=false}).catch(()=>{})}
+  top.append(who);
+  const b=el('p',(d.bal<0?'অগ্রিম জমা ':'বাকি ')+tk(Math.abs(d.bal)),d.bal>0?'due':'paid');b.id='bal';
+  const u=document.createElement('ul');u.id='hist';
   d.tx.slice().reverse().forEach(t=>{const li=el('li',''),k=el('div',t.a>0?'বাকি':'জমা','kind '+(t.a>0?'due':'paid')),mid=el('div',t.n,'mid');k.append(el('small',new Date(t.d).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'})));
    if(t.i){const btn=el('button','📷 ছবি');btn.onclick=()=>firebase.firestore().collection('photos').doc(t.i).get().then(r=>{const o=el('div','','shot'),im=new Image();im.src=r.data().data;o.append(im);o.onclick=()=>o.remove();document.body.append(o)}).catch(()=>btn.textContent='ছবি পাওয়া যায়নি');mid.append(document.createElement('br'),btn)}
    li.append(k,mid,el('b',(t.a>0?'+':'−')+tk(Math.abs(t.a)),t.a>0?'due':'paid'));u.append(li)});
-  m.replaceChildren(h,u)},bad)}catch(e){bad()}
+  m.replaceChildren(h,top,b,u)},bad)}catch(e){bad()}
 }
 addEventListener('hashchange',()=>location.reload());
 </script>
@@ -244,7 +253,7 @@ else{
   photo={put:(id,data)=>pics.doc(id).set({owner:u.uid,data}),get:async id=>(await pics.doc(id).get()).data()?.data,del:id=>pics.doc(id).delete()};
   const base=fs.collection('shops/'+u.uid+'/customers'),share=id=>fs.collection('shares').doc(id);
   col={doc:id=>({
-   set:p=>{p.sid=p.sid||crypto.randomUUID();const w=fs.batch();w.set(base.doc(id),p);w.set(share(p.sid),{owner:u.uid,name:p.name,bal:bal(p),tx:p.tx.slice(-50)});$('msg').textContent='সেভ হচ্ছে…';return w.commit()},
+   set:p=>{p.sid=p.sid||crypto.randomUUID();const w=fs.batch();w.set(base.doc(id),p);w.set(share(p.sid),{owner:u.uid,name:p.name,bal:bal(p),tx:p.tx.slice(-50),pic:p.pic||''});$('msg').textContent='সেভ হচ্ছে…';return w.commit()},
    delete:()=>{const w=fs.batch();w.delete(base.doc(id));if(people[id].sid)w.delete(share(people[id].sid));return w.commit()}})};
   let first=true;
   stop=base.onSnapshot({includeMetadataChanges:true},async q=>{
@@ -252,6 +261,7 @@ else{
    people={};q.docs.forEach(d=>people[d.id]=d.data());
    if(!first){draw();return}
    first=false;go('অনলাইনে সেভ হচ্ছে।');
+   for(const p of Object.values(people))if(p.sid&&p.pic)share(p.sid).set({pic:p.pic},{merge:true}).catch(()=>{});
    try{const old=JSON.parse(localStorage.getItem('khata'));
     if(old&&q.empty){for(const [id,p] of Object.entries(old))await col.doc(id).set({...p});localStorage.removeItem('khata');$('msg').textContent='আগের হিসাব অনলাইনে তোলা হয়েছে।'}
    }catch(e){$('msg').textContent='আগের হিসাব অনলাইনে তোলা যায়নি।'}
