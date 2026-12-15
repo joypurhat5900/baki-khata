@@ -131,7 +131,7 @@ if(location.hash.startsWith('#c=')){
   h.append(el('h1','কিবরিয়া ভ্যারাইটি স্টোর'),el('div','ঠিকানা: ক্যাডেট কলেজ মোড়, নেসকো অফিসের সামনে, জয়পুরহাট।'),tel);h.style.textAlign='center';
   const top=el('div','','row'),who=el('h2',d.name,'grow');who.id='who';
   if(d.pic){const face=new Image();face.id='face';face.alt='ছবি';face.hidden=true;top.append(face);firebase.firestore().collection('photos').doc(d.pic).get().then(r=>{face.src=r.data().data;face.hidden=false}).catch(()=>{})}
-  top.append(who);
+  const box=el('div','','grow');who.style.margin='0';box.style.textAlign='center';box.append(who,el('div','আপনার হিসাব'));top.append(box);
   const b=el('p',(d.bal<0?'অগ্রিম জমা ':'বাকি ')+tk(Math.abs(d.bal)),d.bal>0?'due':'paid');b.id='bal';
   const u=document.createElement('ul');u.id='hist';
   d.tx.slice().reverse().forEach(t=>{const li=el('li',''),k=el('div',t.a>0?'বাকি':'জমা','kind '+(t.a>0?'due':'paid')),mid=el('div',t.n,'mid');k.append(el('small',new Date(t.d).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'})));
