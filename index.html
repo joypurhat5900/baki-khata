@@ -213,6 +213,7 @@ function notify(p,tx){
  tx.forEach(t=>lines.push((t.a>0?'বাকি লেখা হয়েছে: ':'জমা নেওয়া হয়েছে: ')+tk(Math.abs(t.a))+(t.n?' ('+t.n+')':'')));
  lines.push(total>0?'মোট বাকি: '+tk(total):total<0?'মোট অগ্রিম জমা: '+tk(-total):'মোট বাকি: ৳০ (সব পরিশোধ)');
  lines.push('ধন্যবাদ।');
+ if(p.sid)lines.push('সম্পূর্ণ হিসাব: '+location.href.split('#')[0]+'#c='+p.sid);
  const text=lines.join('\n'),n=p.phone.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'');
  const o=document.createElement('div'),c=document.createElement('div'),mk=(t,x,k)=>{const e=document.createElement(t);e.textContent=x;if(k)e.className=k;return e};
  o.className='sheet';const pre=mk('p',text);pre.style.whiteSpace='pre-line';
@@ -326,7 +327,7 @@ else{
   photo={put:(id,data)=>pics.doc(id).set({owner:u.uid,data}),get:async id=>(await pics.doc(id).get()).data()?.data,del:id=>pics.doc(id).delete()};
   const base=fs.collection('shops/'+u.uid+'/customers'),share=id=>fs.collection('shares').doc(id);
   col={doc:id=>({
-   set:p=>{p.sid=p.sid||crypto.randomUUID();const w=fs.batch();w.set(base.doc(id),p);w.set(share(p.sid),{owner:u.uid,name:p.name,bal:bal(p),tx:p.tx.slice(-50),pic:p.pic||''});$('msg').textContent='সেভ হচ্ছে…';return w.commit()},
+   set:p=>{p.sid=p.sid||[...crypto.getRandomValues(new Uint8Array(10))].map(x=>(x%36).toString(36)).join('');const w=fs.batch();w.set(base.doc(id),p);w.set(share(p.sid),{owner:u.uid,name:p.name,bal:bal(p),tx:p.tx.slice(-50),pic:p.pic||''});$('msg').textContent='সেভ হচ্ছে…';return w.commit()},
    delete:()=>{const w=fs.batch();w.delete(base.doc(id));if(people[id].sid)w.delete(share(people[id].sid));return w.commit()}})};
   let first=true;
   stop=base.onSnapshot({includeMetadataChanges:true},async q=>{
