@@ -62,6 +62,15 @@ header{-webkit-mask:none;mask:none;border-radius:36px 8px 36px 8px;box-shadow:8p
 #hist li{position:relative;border-radius:6px 20px 20px 6px;background:var(--card)}
 #hist li::before{content:"";position:absolute;left:-25px;width:11px;height:11px;border-radius:50%;background:var(--hi);border:2px solid var(--top)}
 #dock{border-radius:12px 30px}
+
+#app{padding-right:76px}
+#dock{left:auto;right:8px;width:62px;flex-direction:column;border-radius:24px;padding:6px;margin:0}
+#dock button{font-size:.72rem;padding:9px 0;flex:none}
+.sheet,#edit{z-index:9}
+#addpage{display:none}#app.a #addpage{display:block}#app.a #home,#app.a #one,#app.a #set,#app.a #login{display:none!important}
+#who{font-size:2.1rem;line-height:1.25;overflow-wrap:anywhere}
+.kind{max-width:105px}.kind small{font-size:.75rem}
+#face{width:62px;height:62px;border-radius:18px 6px;object-fit:cover;align-self:center}
 </style>
 <main id="lock">
 <h2 id="pt"></h2>
@@ -73,11 +82,12 @@ header{-webkit-mask:none;mask:none;border-radius:36px 8px 36px 8px;box-shadow:8p
 <section id="home">
 <header><h1>বাকির খাতা</h1><div class="sum"><div>পাবো<b id="total">…</b></div><div>দেবো<b id="owe">…</b></div></div></header>
 <div class="row"><input id="find" placeholder="🔍 নাম বা নম্বর খুঁজুন"></div>
-<div id="form" hidden><div class="row"><input id="name" placeholder="ক্রেতার নাম"></div><div class="row"><input id="phone" type="tel" placeholder="মোবাইল (ঐচ্ছিক)"></div><div class="row"><button id="add" class="main grow" disabled>যোগ করুন</button></div></div>
 <p id="count"></p><ul id="list"></ul>
 </section>
+<section id="addpage"><h2>নতুন ক্রেতা</h2><div class="row"><input id="name" placeholder="ক্রেতার নাম *"></div><div class="row"><input id="phone" type="tel" placeholder="মোবাইল নম্বর *"></div><div class="row"><label>📷 ক্রেতার ছবি (ঐচ্ছিক)<input id="cpic" type="file" accept="image/*"></label></div><p id="am" role="status"></p><div class="row"><button id="add" class="main grow" disabled>যোগ করুন</button></div></section>
 <section id="one" hidden>
-<div class="row"><button id="back" aria-label="ফিরে যান">←</button><h2 id="who" class="grow"></h2><button id="ce">✏️ এডিট</button></div>
+<div class="row"><button id="back" aria-label="ফিরে যান">←</button><img id="face" alt="ক্রেতার ছবি" hidden><h2 id="who" class="grow"></h2><button id="ce">✏️ এডিট</button></div>
+<div class="row"><a id="share" class="btn main grow" target="_blank" rel="noopener" hidden>🔗 গ্রাহককে হিসাবের লিংক পাঠান</a></div>
 <p id="bal"></p>
 <div class="row"><a id="call" class="btn grow">📞 কল</a><a id="wa" class="btn grow" target="_blank" rel="noopener">🔔 তাগাদা</a></div>
 <div class="row"><input id="give" inputmode="decimal" placeholder="৳ দিলাম"><input id="got" inputmode="decimal" placeholder="৳ পেলাম"></div>
@@ -85,7 +95,6 @@ header{-webkit-mask:none;mask:none;border-radius:36px 8px 36px 8px;box-shadow:8p
 <div class="row"><label>📷 ছবি (ঐচ্ছিক)<input id="pic" type="file" accept="image/*"></label></div>
 <div class="row"><input id="date" type="date" aria-label="তারিখ"></div>
 <div class="row"><button id="ok" class="main grow">নিশ্চিত</button></div>
-<div class="row"><a id="share" class="btn main grow" target="_blank" rel="noopener" hidden>🔗 গ্রাহককে হিসাবের লিংক পাঠান</a></div>
 <ul id="hist"></ul>
 </section>
 <details id="set"><summary class="btn">⚙️ সেটিংস</summary>
@@ -94,7 +103,7 @@ header{-webkit-mask:none;mask:none;border-radius:36px 8px 36px 8px;box-shadow:8p
 <p id="setmsg" role="status"></p></details>
 <p id="msg" role="status">খাতা খোলা হচ্ছে…</p>
 <div id="edit" hidden><div><h2>হিস্ট্রি এডিট</h2><div class="row"><select id="et" class="btn grow"><option value="1">দিলাম (বাকি)</option><option value="-1">পেলাম (জমা)</option></select></div><div class="row"><input id="ea" inputmode="decimal" aria-label="টাকা"></div><div class="row"><input id="en" placeholder="বিবরণ"></div><div class="row"><label>📷 নতুন ছবি<input id="ep" type="file" accept="image/*"></label></div><div class="row"><input id="ed" type="date" aria-label="তারিখ"></div><p id="em" role="status"></p><div class="row"><button id="es" class="main grow">সেভ</button><button id="ex" class="due">মুছুন</button><button id="ec">বাতিল</button></div></div></div>
-<div id="cust" class="sheet" hidden><div><h2>গ্রাহক এডিট</h2><div class="row"><input id="cn" placeholder="নাম"></div><div class="row"><input id="cp" type="tel" placeholder="মোবাইল"></div><p id="cm" role="status"></p><div class="row"><button id="cs" class="main grow">সেভ</button><button id="cc">বাতিল</button></div><div class="row"><button id="del" class="due grow">গ্রাহক মুছুন</button></div></div></div>
+<div id="cust" class="sheet" hidden><div><h2>গ্রাহক এডিট</h2><div class="row"><input id="cn" placeholder="নাম"></div><div class="row"><input id="cp" type="tel" placeholder="মোবাইল"></div><div class="row"><label>📷 ছবি বদলান<input id="cph" type="file" accept="image/*"></label></div><p id="cm" role="status"></p><div class="row"><button id="cs" class="main grow">সেভ</button><button id="cc">বাতিল</button></div><div class="row"><button id="del" class="due grow">গ্রাহক মুছুন</button></div></div></div>
 <nav id="dock"><button id="homebtn">🏠 হোম</button><button id="new">＋ ক্রেতা</button><button id="gear">⚙️ সেটিংস</button><button id="out" hidden>🚪 লগআউট</button></nav>
 </main>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
@@ -132,12 +141,15 @@ async function addPhoto(file){
  let max=900,v;do{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);v=c.toDataURL('image/jpeg',.6);max*=.8}while(v.length>150000&&max>200);
  const id=crypto.randomUUID();await photo.put(id,v);return id}
 function showPhoto(v){const o=document.createElement('div'),i=new Image();o.className='shot';i.src=v;i.alt='ছবি';o.append(i);o.onclick=()=>o.remove();document.body.append(o)}
+const faces={};
+const face=id=>faces[id]||(faces[id]=Promise.resolve(photo.get(id)).catch(()=>{delete faces[id]}));
 function entryRow(t){
  const li=row(t.a>0?'বাকি':'জমা',new Date(t.d).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'}),(t.a>0?'+':'−')+tk(Math.abs(t.a)),t.a>0?'due':'paid');
  li.firstChild.className='kind '+(t.a>0?'due':'paid');
  const m=document.createElement('div');m.className='mid';m.textContent=t.n;
  if(t.i){const b=document.createElement('button');b.textContent='📷 ছবি';b.onclick=async e=>{e.stopPropagation();try{const v=await photo.get(t.i);v?showPhoto(v):$('msg').textContent='ছবি পাওয়া যায়নি।'}catch(x){$('msg').textContent='ছবি আনা যায়নি।'}};m.append(document.createElement('br'),b)}
  li.insertBefore(m,li.lastChild);return li}
+function fold(){for(const id of ['note','date','pic']){const r=$(id).closest('.row');r.hidden=true}}
 let people={},cur=null,col=null,ready=false,armed=null;
 const tk=n=>'৳'+n.toLocaleString('bn-BD',{maximumFractionDigits:2});
 const bal=p=>Math.round(p.tx.reduce((s,t)=>s+t.a,0)*100)/100;
@@ -151,19 +163,20 @@ function draw(){
  $('total').textContent=tk(all.reduce((s,p)=>s+Math.max(0,bal(p)),0));$('owe').textContent=tk(all.reduce((s,p)=>s+Math.max(0,-bal(p)),0));$('count').textContent='ক্রেতা '+all.length.toLocaleString('bn-BD')+' জন';
  const q=$('find').value.trim().toLowerCase();
  const items=Object.entries(people).filter(([,p])=>(p.name+' '+p.phone).toLowerCase().includes(q)).sort((a,b)=>bal(b[1])-bal(a[1]));
- $('list').replaceChildren(...items.map(([id,p])=>{const li=row(p.name,p.phone,label(bal(p)),bal(p)>0?'due':'paid');const av=document.createElement('span');av.className='av';av.textContent=[...p.name][0];li.prepend(av);li.tabIndex=0;li.onclick=()=>open(id);li.onkeydown=e=>{if(e.key=='Enter')open(id)};return li}));
+ $('list').replaceChildren(...items.map(([id,p])=>{const li=row(p.name,p.phone,label(bal(p)),bal(p)>0?'due':'paid');const av=document.createElement('span');av.className='av';av.textContent=[...p.name][0];if(p.pic)face(p.pic).then(v=>{if(v){av.textContent='';av.style.background='center/cover url('+v+')'}});li.prepend(av);li.tabIndex=0;li.onclick=()=>open(id);li.onkeydown=e=>{if(e.key=='Enter')open(id)};return li}));
  if(!items.length)$('list').textContent=q?'কাউকে পাওয়া যায়নি।':'এখনো কোনো ক্রেতা নেই। উপরে নাম লিখে যোগ করুন।';
  const p=people[cur];
  $('home').hidden=!!p;$('one').hidden=!p;
  if(!p)return;
  $('who').textContent=p.name;
+ $('face').hidden=true;if(p.pic){const id=cur;face(p.pic).then(v=>{if(v&&cur===id){$('face').src=v;$('face').hidden=false;$('face').onclick=()=>showPhoto(v)}})}
  const n2=p.phone.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'').replace(/^0/,'880');
  $('share').hidden=!p.sid;$('share').href='https://wa.me/'+n2+'?text='+encodeURIComponent('আপনার বাকির হিসাব: '+location.href.split('#')[0]+'#c='+p.sid);
  $('bal').textContent=label(bal(p));$('bal').className=bal(p)>0?'due':'paid';
  $('hist').replaceChildren(...p.tx.slice().reverse().map(entryRow));
 }
 function open(id){cur=id;$('pic').value='';$('give').value=$('got').value=$('note').value='';$('date').value=today();disarm();draw()}
-function disarm(){$('cust').hidden=true}
+function disarm(){fold();$('cust').hidden=true}
 let busy=false;
 async function save(id,p){
  if(busy)return false;busy=true;
@@ -175,15 +188,21 @@ async function save(id,p){
  }catch(e){$('msg').textContent='সেভ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';return false}
  finally{busy=false}
 }
-$('add').onclick=async()=>{const name=$('name').value.trim();if(!name){$('msg').textContent='আগে ক্রেতার নাম লিখুন।';return}
- if(await save('c'+Date.now(),{name,phone:$('phone').value.trim(),tx:[]})){$('name').value=$('phone').value='';$('form').hidden=true}};
-$('new').onclick=()=>{$('form').hidden=!$('form').hidden;if(!$('form').hidden)$('name').focus()};
+const okPhone=v=>v.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'').length>=11;
+$('add').onclick=async()=>{const name=$('name').value.trim(),phone=$('phone').value.trim(),f=$('cpic').files[0];
+ if(!name){$('am').textContent='ক্রেতার নাম লিখুন।';return}
+ if(!okPhone(phone)){$('am').textContent='সঠিক মোবাইল নম্বর (১১ সংখ্যা) লিখুন।';return}
+ $('add').disabled=true;$('am').textContent='সেভ হচ্ছে…';let pic;
+ try{if(f)pic=await addPhoto(f);
+  if(await save('c'+Date.now(),{name,phone,tx:[],...(pic&&{pic})})){$('name').value=$('phone').value=$('cpic').value=$('am').textContent='';$('app').classList.remove('a')}else{drop(pic);$('am').textContent='সেভ হয়নি।'}}
+ catch(e){$('am').textContent='ছবি সেভ হয়নি।'}
+ $('add').disabled=false};
 $('ok').onclick=async()=>{const p=people[cur],n=$('note').value.trim(),day=$('date').value,d=!day||day===today()?Date.now():new Date(day+'T'+new Date().toTimeString().slice(0,8)).getTime();
  const tx=[];for(const [id,sign] of [['give',1],['got',-1]]){const v=$(id).value.trim();if(!v)continue;const a=num(v);if(!(a>0)){$('msg').textContent='সঠিক টাকার অঙ্ক লিখুন।';return}tx.push({a:a*sign,n,d})}
  if(!tx.length){$('msg').textContent='দিলাম বা পেলাম-এ টাকা লিখুন।';return}
  const f=$('pic').files[0],id=cur;$('ok').disabled=true;
  try{if(f){$('msg').textContent='ছবি সেভ হচ্ছে…';tx[0].i=await addPhoto(f)}
-  if(await save(id,{...p,tx:[...p.tx,...tx]}))$('give').value=$('got').value=$('note').value=$('pic').value='';else drop(tx[0].i)}
+  if(await save(id,{...p,tx:[...p.tx,...tx]}))$('give').value=$('got').value=$('note').value=$('pic').value='',fold();else drop(tx[0].i)}
  catch(e){$('msg').textContent='ছবি সেভ হয়নি।'}
  $('ok').disabled=false};
 $('back').onclick=()=>open(null);$('find').oninput=draw;
@@ -197,11 +216,15 @@ $('go').onclick=()=>{
  if(!/^\d{4}$/.test(v)){$('pm').textContent='৪টি সংখ্যা লিখুন।';return}
  if(!saved){saved=v;try{localStorage.setItem('pin',v)}catch(e){}}
  else if(v!==saved){$('pm').textContent='ভুল পিন। আবার চেষ্টা করুন।';$('pin').value='';return}
- $('lock').hidden=true;$('app').hidden=false;
+ $('lock').hidden=true;$('app').hidden=false;seen();
 };
 $('pin').onkeydown=e=>{if(e.key=='Enter')$('go').click()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
-lock();
+const fresh=()=>{try{return Date.now()-Number(localStorage.getItem('seen'))<300000}catch(e){return false}};
+const seen=()=>{try{localStorage.setItem('seen',Date.now())}catch(e){}};
+const idle=()=>{if(!$('app').hidden&&!fresh())lock()};
+for(const n of ['pointerdown','keydown','input','scroll'])addEventListener(n,()=>{idle();if(!$('app').hidden)seen()},true);
+document.addEventListener('visibilitychange',idle);setInterval(idle,10000);
+if(saved&&fresh()){$('lock').hidden=true;$('app').hidden=false}else lock();
 if(!FB.apiKey)local();
 else if(!window.firebase)$('msg').textContent='ইন্টারনেট সংযোগ দেখে পেজটি আবার খুলুন।';
 else{
@@ -260,16 +283,21 @@ const change=async remove=>{const p=people[editing.id],i=p?p.tx.findIndex(t=>t.d
  if(await save(editing.id,{...p,tx})){$('edit').hidden=true;if(remove||newPic)drop(oldPic)}else{drop(newPic);$('em').textContent='সেভ হয়নি।'}};
 $('es').onclick=()=>change(false);$('ex').onclick=()=>{if($('ex').textContent!='নিশ্চিত?'){$('ex').textContent='নিশ্চিত?';return}$('ex').textContent='মুছুন';change(true)};
 $('ec').onclick=()=>{$('edit').hidden=true;$('ex').textContent='মুছুন'};
-const tab=s=>{$('app').classList.toggle('s',s);$('set').open=s;scrollTo(0,0)};
+const tab=s=>{$('app').classList.remove('a');$('app').classList.toggle('s',s);$('set').open=s;scrollTo(0,0)};
 $('gear').onclick=()=>tab(true);$('homebtn').onclick=()=>{tab(false);open(null)};
-$('new').addEventListener('click',()=>{tab(false);open(null);scrollTo(0,0)});
+$('new').onclick=()=>{tab(false);open(null);$('app').classList.add('a')};
 let sure=false;
 const delReset=()=>{sure=false;$('del').textContent='গ্রাহক মুছুন'};
-$('ce').onclick=()=>{const p=people[cur];$('cn').value=p.name;$('cp').value=p.phone;$('cm').textContent='';delReset();$('cust').hidden=false};
+$('ce').onclick=()=>{const p=people[cur];$('cn').value=p.name;$('cp').value=p.phone;$('cm').textContent='';$('cph').value='';delReset();$('cust').hidden=false};
 $('cc').onclick=()=>$('cust').hidden=true;
-$('cs').onclick=async()=>{const name=$('cn').value.trim();if(!name){$('cm').textContent='নাম লিখুন।';return}
- if(await save(cur,{...people[cur],name,phone:$('cp').value.trim()}))$('cust').hidden=true;else $('cm').textContent='সেভ হয়নি।'};
+$('cs').onclick=async()=>{const name=$('cn').value.trim(),phone=$('cp').value.trim(),f=$('cph').files[0],old=people[cur].pic;
+ if(!name||!okPhone(phone)){$('cm').textContent='নাম ও সঠিক মোবাইল নম্বর দিন।';return}
+ let pic;try{if(f)pic=await addPhoto(f)}catch(e){$('cm').textContent='ছবি সেভ হয়নি।';return}
+ if(await save(cur,{...people[cur],name,phone,...(pic&&{pic})})){$('cust').hidden=true;if(pic)drop(old)}else{drop(pic);$('cm').textContent='সেভ হয়নি।'}};
 $('del').onclick=async()=>{if(people[cur].tx.length){$('cm').textContent='বাকি/জমার এন্ট্রি আছে। আগে হিস্ট্রি থেকে সব এন্ট্রি মুছে আসুন।';return}
  if(!sure){sure=true;$('del').textContent='নিশ্চিত? আবার চাপুন';return}
- if(await save(cur,null)){$('cust').hidden=true;open(null)}else $('cm').textContent='মোছা যায়নি।'};
+ const gone=people[cur].pic;if(await save(cur,null)){drop(gone);$('cust').hidden=true;open(null)}else $('cm').textContent='মোছা যায়নি।'};
+const bar=document.createElement('div');bar.className='row';
+for(const [id,text] of [['note','📝 বিবরণ'],['date','📅 তারিখ'],['pic','📷 ছবি']]){const b=document.createElement('button');b.className='grow';b.textContent=text;b.onclick=()=>{const r=$(id).closest('.row');r.hidden=!r.hidden};bar.append(b)}
+$('note').closest('.row').before(bar);fold();
 </script>
