@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>বাকির খাতা</title>
 <meta name="claude:search" content="দোকানের বাকির হিসাব রাখার বাংলা অ্যাপ। ক্রেতা যোগ করা, বাকি ও জমা লেখা, মোট পাওনা দেখা যায়। A Bengali shop credit ledger, like a digital khata.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&family=Tiro+Bangla&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600&display=swap">
 <style>
 :root{--bg:#eef3f2;--card:#fff;--ink:#15282b;--mute:#647678;--red:#c0392b;--green:#11805a;--line:#dbe5e3;--top:#0d5c63;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1718;--card:#192426;--ink:#e6efee;--mute:#97abad;--red:#ff8a7d;--green:#5fd0a4;--line:#2d3d40;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#0f1718;--card:#192426;--ink:#e6efee;--mute:#97abad;--red:#ff8a7d;--green:#5fd0a4;--line:#2d3d40;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Hind Siliguri',sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Anek Bangla',sans-serif}
 main{max-width:520px;margin:auto;padding:12px 12px 90px}
 header{background:var(--top);color:#fff;border-radius:18px;padding:14px 18px}
 h1{margin:0;font-size:1.1rem}h2{margin:8px 0;font-size:1.3rem}
@@ -54,6 +54,10 @@ small{color:var(--mute);display:block}.due{color:var(--red)}.paid{color:var(--gr
 <div class="row"><button id="undo">শেষ এন্ট্রি মুছুন</button><button id="del" class="due">ক্রেতা মুছুন</button></div>
 </section>
 <div class="row"><button id="out" hidden>লগআউট</button></div>
+<details id="set"><summary class="btn">⚙️ সেটিংস</summary>
+<h2>PIN পরিবর্তন</h2><div class="row"><input id="oldpin" type="password" inputmode="numeric" maxlength="4" placeholder="পুরনো PIN"><input id="newpin" type="password" inputmode="numeric" maxlength="4" placeholder="নতুন PIN"></div><div class="row"><button id="pinsave" class="main grow">PIN বদলান</button></div>
+<div id="pwbox" hidden><h2>পাসওয়ার্ড পরিবর্তন</h2><div class="row"><input id="oldpw" type="password" placeholder="পুরনো পাসওয়ার্ড"></div><div class="row"><input id="newpw" type="password" placeholder="নতুন পাসওয়ার্ড (৬+ অক্ষর)"></div><div class="row"><button id="pwsave" class="main grow">পাসওয়ার্ড বদলান</button></div></div>
+<p id="setmsg" role="status"></p></details>
 <p id="msg" role="status">খাতা খোলা হচ্ছে…</p>
 </main>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
@@ -174,5 +178,17 @@ else{
    }catch(e){$('msg').textContent='আগের হিসাব অনলাইনে তোলা যায়নি।'}
   },()=>$('msg').textContent='খাতা লোড হয়নি। Firebase-এর Rules দেখুন।');
  });
+}
+const digits=v=>v.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+$('pinsave').onclick=()=>{const o=digits($('oldpin').value),n=digits($('newpin').value);
+ if(o!==saved){$('setmsg').textContent='পুরনো PIN ভুল।';return}
+ if(!/^\d{4}$/.test(n)){$('setmsg').textContent='নতুন PIN ৪ সংখ্যার হতে হবে।';return}
+ try{localStorage.setItem('pin',n);saved=n;$('setmsg').textContent='PIN বদলানো হয়েছে।';$('oldpin').value=$('newpin').value=''}catch(e){$('setmsg').textContent='PIN সেভ হয়নি।'}};
+if(window.firebase&&firebase.apps.length){
+ firebase.auth().onAuthStateChanged(u=>$('pwbox').hidden=!u);
+ $('pwsave').onclick=async()=>{const u=firebase.auth().currentUser,n=$('newpw').value;
+  if(n.length<6){$('setmsg').textContent='নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।';return}
+  try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,$('oldpw').value));await u.updatePassword(n);$('setmsg').textContent='পাসওয়ার্ড বদলানো হয়েছে।';$('oldpw').value=$('newpw').value=''}
+  catch(e){$('setmsg').textContent='বদলানো যায়নি। পুরনো পাসওয়ার্ড ও ইন্টারনেট দেখুন।'}};
 }
 </script>
