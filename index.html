@@ -148,22 +148,22 @@ if(location.hash.startsWith('#c=')){
   d.tx.slice().reverse().forEach(t=>{const li=el('li',''),k=el('div',t.a>0?'বাকি':'জমা','kind '+(t.a>0?'due':'paid')),mid=el('div',t.n,'mid');k.append(el('small',new Date(t.d).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'})));
    if(t.i){const btn=el('button','📷 ছবি');btn.onclick=()=>firebase.firestore().collection('photos').doc(t.i).get().then(r=>{const o=el('div','','shot'),im=new Image();im.src=r.data().data;o.append(im);o.onclick=()=>o.remove();document.body.append(o)}).catch(()=>btn.textContent='ছবি পাওয়া যায়নি');mid.append(document.createElement('br'),btn)}
    li.append(k,mid,el('b',(t.a>0?'+':'−')+tk(Math.abs(t.a)),t.a>0?'due':'paid'));u.append(li)});
-  const bar=el('div','','paybar'),help=el('a','💬 সহযোগিতা','btn help'),pay=el('button','পরিশোধ করুন','pay');
+  const bar=el('div','','paybar'),help=el('a','💬 সাহায্য','btn help'),pay=el('button','পরিশোধ করুন','pay');
   const sms=text=>'sms:01754706913?body='+encodeURIComponent(text);
-  help.href=sms('আমি '+d.name+'। আমার বাকির হিসাব নিয়ে সহযোগিতা দরকার।');
+  help.href='https://wa.me/8801754706913?text='+encodeURIComponent('আমি '+d.name+'। আমার বাকির হিসাব নিয়ে সাহায্য দরকার।');help.target='_blank';help.rel='noopener';
   pay.onclick=()=>{
    const o=el('div','','sheet'),c=el('div',''),R=()=>el('div','','row'),close=el('button','বন্ধ করুন','grow');
    close.onclick=()=>o.remove();c.append(el('h2','বাকি পরিশোধ'));
    if(!(d.bal>0)){c.append(el('p','আপনার কোনো বাকি নেই।'));const r=R();r.append(close);c.append(r);o.append(c);document.body.append(o);return}
    const sel=(opts,cls)=>{const x=document.createElement('select');x.className=cls||'btn grow';opts.forEach(([v,t])=>{const op=el('option',t);op.value=v;x.append(op)});return x};
    const amt=document.createElement('input');amt.inputMode='decimal';amt.value=d.bal;amt.setAttribute('aria-label','কত টাকা পরিশোধ করবেন');
-   const kind=sel([['personal','পার্সোনাল নম্বরে (+১.৫% চার্জ)'],['agent','এজেন্ট নম্বরে (ক্যাশ ইন)']]);
+   const kind=sel([['personal','পার্সোনাল নম্বরে (+১.৫% চার্জ)'],['agent','এজেন্ট নম্বরে (ক্যাশ আউট)']]);
    const meth=sel(['বিকাশ','নগদ','রকেট','উপায়','ট্যাপ'].map(x=>[x,x]));
    const info=el('p',''),trx=document.createElement('input'),msg=el('p',''),send=el('button','অনুরোধ পাঠান','main grow'),copy=el('button','নম্বর কপি','grow');
    info.style.whiteSpace='pre-line';trx.placeholder='TrxID (লেনদেন আইডি)';trx.maxLength=40;
    let no='';
    const upd=()=>{const a=Number(amt.value.replace(/[০-৯]/g,x=>'০১২৩৪৫৬৭৮৯'.indexOf(x)))||0,pr=kind.value=='personal',tot=pr?Math.ceil(a*1.015):a;no=pr?'01754706913':'01705311391';
-    info.textContent=meth.value+(pr?' Send Money':' ক্যাশ ইন')+' নম্বর: '+no+'\nপাঠাতে হবে: '+tk(tot)+(pr?' ('+tk(a)+' + ১.৫% চার্জ)':'')};
+    info.textContent=meth.value+(pr?' Send Money':' ক্যাশ আউট')+' নম্বর: '+no+'\nপাঠাতে হবে: '+tk(tot)+(pr?' ('+tk(a)+' + ১.৫% চার্জ)':'')};
    [amt,kind,meth].forEach(x=>x.oninput=upd);upd();
    copy.onclick=()=>{try{navigator.clipboard.writeText(no);copy.textContent='কপি হয়েছে'}catch(e){}};
    send.onclick=async()=>{const a=Number(amt.value.replace(/[০-৯]/g,x=>'০১২৩৪৫৬৭৮৯'.indexOf(x))),t=trx.value.trim();
