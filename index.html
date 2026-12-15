@@ -33,6 +33,7 @@ small{color:var(--mute);display:block}.due{color:var(--red)}.paid{color:var(--gr
 <p id="pm" role="status"></p>
 </main>
 <main id="app" hidden>
+<section id="login" hidden><h2>দোকানদার লগইন</h2><div class="row"><input id="email" type="email" placeholder="ইমেইল"></div><div class="row"><input id="pass" type="password" placeholder="পাসওয়ার্ড"></div><div class="row"><button id="in" class="main grow">লগইন</button><button id="reg" class="grow">নতুন অ্যাকাউন্ট</button></div><div class="row"><button id="forgot" class="grow">পাসওয়ার্ড ভুলে গেছি</button></div></section>
 <section id="home">
 <header><h1>বাকির খাতা</h1><div class="sum"><div>পাবো<b id="total">…</b></div><div>দেবো<b id="owe">…</b></div></div></header>
 <div class="row"><input id="find" placeholder="🔍 নাম বা নম্বর খুঁজুন"></div>
@@ -52,25 +53,34 @@ small{color:var(--mute);display:block}.due{color:var(--red)}.paid{color:var(--gr
 <ul id="hist"></ul>
 <div class="row"><button id="undo">শেষ এন্ট্রি মুছুন</button><button id="del" class="due">ক্রেতা মুছুন</button></div>
 </section>
+<div class="row"><button id="out" hidden>লগআউট</button></div>
 <p id="msg" role="status">খাতা খোলা হচ্ছে…</p>
 </main>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
 <script>
-if(location.hash.startsWith('#s=')){
+// ↓↓↓ Firebase থেকে পাওয়া আপনার তথ্য এখানে বসান ↓↓↓
+const FB={apiKey:"AIzaSyDEMJIb5LN5W_b5iKEBAF3HI56YRWbdEcI",authDomain:"bakir-khata-44769.firebaseapp.com",projectId:"bakir-khata-44769",appId:"1:712494905554:web:2faeaeca98668de114150b"};
+if(FB.apiKey&&window.firebase)firebase.initializeApp(FB);
+</script>
+<script>
+if(location.hash.startsWith('#c=')){
  const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
  const tk=n=>'৳'+n.toLocaleString('bn-BD'),m=document.createElement('main');
- try{
-  const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
-  const h=document.createElement('header');h.append(el('h1',d.n),el('h2',(d.b<0?'অগ্রিম জমা ':'বাকি ')+tk(Math.abs(d.b))),el('div',new Date(d.at).toLocaleDateString('bn-BD',{dateStyle:'medium'})+' পর্যন্ত হিসাব'));
+ m.textContent='হিসাব আনা হচ্ছে…';document.querySelectorAll('main').forEach(x=>x.remove());document.body.append(m);
+ const bad=()=>m.textContent='হিসাব পাওয়া যায়নি। ইন্টারনেট দেখুন বা দোকানদারকে জানান।';
+ try{firebase.firestore().collection('shares').doc(location.hash.slice(3)).onSnapshot(x=>{
+  const d=x.data();if(!d){bad();return}
+  const h=document.createElement('header');h.append(el('h1',d.name),el('h2',(d.bal<0?'অগ্রিম জমা ':'বাকি ')+tk(Math.abs(d.bal))));
   const u=document.createElement('ul');
-  d.t.forEach(([a,n,t])=>{const li=el('li',''),l=el('div',n||(a>0?'বাকি':'জমা'));l.append(el('small',new Date(t).toLocaleDateString('bn-BD',{dateStyle:'medium'})));li.append(l,el('b',(a>0?'+':'−')+tk(Math.abs(a)),a>0?'due':'paid'));u.append(li)});
-  m.append(h,u);
- }catch(e){m.textContent='লিংকটি ঠিক নেই। দোকানদারের কাছ থেকে নতুন লিংক নিন।'}
- document.querySelectorAll('main').forEach(x=>x.remove());document.body.append(m);
+  d.tx.slice().reverse().forEach(t=>{const li=el('li',''),l=el('div',t.n||(t.a>0?'বাকি':'জমা'));l.append(el('small',new Date(t.d).toLocaleDateString('bn-BD',{dateStyle:'medium'})));li.append(l,el('b',(t.a>0?'+':'−')+tk(Math.abs(t.a)),t.a>0?'due':'paid'));u.append(li)});
+  m.replaceChildren(h,u)},bad)}catch(e){bad()}
 }
 addEventListener('hashchange',()=>location.reload());
 </script>
 <script>
-if(location.hash.startsWith('#s='))throw 0;
+if(location.hash.startsWith('#c='))throw 0;
 const $=id=>document.getElementById(id);
 let people={},cur=null,col=null,ready=false,armed=null;
 const tk=n=>'৳'+n.toLocaleString('bn-BD',{maximumFractionDigits:2});
@@ -91,12 +101,8 @@ function draw(){
  $('home').hidden=!!p;$('one').hidden=!p;
  if(!p)return;
  $('who').textContent=p.name;
- if(!window.claude){const bytes=new TextEncoder().encode(JSON.stringify({n:p.name,b:bal(p),at:Date.now(),t:p.tx.slice(-30).reverse().map(t=>[t.a,t.n,t.d])}));
-  const link=location.href.split('#')[0]+'#s='+btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_');
-  const num2=p.phone.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'').replace(/^0/,'880');
-  $('share').hidden=false;$('share').href='https://wa.me/'+num2+'?text='+encodeURIComponent('আপনার বাকির হিসাব: '+link)}
- let n=p.phone.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'');if(n.startsWith('0'))n='88'+n;
- $('call').hidden=!n;$('call').href='tel:+'+n;$('wa').hidden=!n||bal(p)<=0;$('wa').href='https://wa.me/'+n+'?text='+encodeURIComponent('আপনার কাছে আমাদের দোকানের বাকি '+tk(bal(p))+'। সময়মতো পরিশোধ করলে খুশি হব।');
+ const n2=p.phone.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'').replace(/^0/,'880');
+ $('share').hidden=!p.sid;$('share').href='https://wa.me/'+n2+'?text='+encodeURIComponent('আপনার বাকির হিসাব: '+location.href.split('#')[0]+'#c='+p.sid);
  $('bal').textContent=label(bal(p));$('bal').className=bal(p)>0?'due':'paid';
  $('hist').replaceChildren(...p.tx.slice().reverse().map(t=>row(t.n||(t.a>0?'বাকি':'জমা'),new Date(t.d).toLocaleString('bn-BD',{dateStyle:'medium'}),(t.a>0?'+':'−')+tk(Math.abs(t.a)),t.a>0?'due':'paid')));
 }
@@ -138,12 +144,35 @@ $('go').onclick=()=>{
 $('pin').onkeydown=e=>{if(e.key=='Enter')$('go').click()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
 lock();
-(async()=>{
- const slow=setTimeout(()=>{if(!ready)$('msg').textContent='খাতা খুলতে দেরি হচ্ছে। ইন্টারনেট দেখে পেজটি আবার খুলুন।'},10000);
- const db=window.claude?await claude.use('db'):null,user=window.claude?await claude.use('user'):null;
- const uid=user?await user.id():null;
- if(!db||!uid){clearTimeout(slow);local();return}
- col=db.collection('data/users/'+uid);
- col.onSnapshot(s=>{if(s.metadata.fromCache&&!ready)return;clearTimeout(slow);people={};s.docs.forEach(d=>people[d.id]=d.data());ready?draw():go('')},()=>{$('msg').textContent='খাতা লোড হয়নি। পেজটি আবার খুলুন।'});
-})();
+if(!FB.apiKey)local();
+else if(!window.firebase)$('msg').textContent='ইন্টারনেট সংযোগ দেখে পেজটি আবার খুলুন।';
+else{
+ const auth=firebase.auth(),fs=firebase.firestore();let stop=null;
+ const view=on=>{$('login').hidden=on;$('home').hidden=!on;$('one').hidden=true;$('out').hidden=!on};
+ const creds=()=>[$('email').value.trim(),$('pass').value];
+ const fail=e=>$('msg').textContent='হয়নি। ইমেইল ও পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) দেখুন। '+(e.code||'');
+ $('in').onclick=()=>auth.signInWithEmailAndPassword(...creds()).catch(fail);
+ $('reg').onclick=()=>auth.createUserWithEmailAndPassword(...creds()).catch(fail);
+ $('forgot').onclick=()=>auth.sendPasswordResetEmail(creds()[0]).then(()=>$('msg').textContent='ইমেইল দেখুন।').catch(fail);
+ $('out').onclick=()=>auth.signOut().then(()=>location.reload());
+ auth.onAuthStateChanged(u=>{
+  if(stop)stop();
+  if(!u){view(false);$('msg').textContent='লগইন করুন।';return}
+  view(true);
+  const base=fs.collection('shops/'+u.uid+'/customers'),share=id=>fs.collection('shares').doc(id);
+  col={doc:id=>({
+   set:p=>{p.sid=p.sid||crypto.randomUUID();const w=fs.batch();w.set(base.doc(id),p);w.set(share(p.sid),{owner:u.uid,name:p.name,bal:bal(p),tx:p.tx.slice(-50)});$('msg').textContent='সেভ হচ্ছে…';return w.commit()},
+   delete:()=>{const w=fs.batch();w.delete(base.doc(id));if(people[id].sid)w.delete(share(people[id].sid));return w.commit()}})};
+  let first=true;
+  stop=base.onSnapshot({includeMetadataChanges:true},async q=>{
+   if(q.metadata.fromCache&&first)return;
+   people={};q.docs.forEach(d=>people[d.id]=d.data());
+   if(!first){draw();return}
+   first=false;go('অনলাইনে সেভ হচ্ছে।');
+   try{const old=JSON.parse(localStorage.getItem('khata'));
+    if(old&&q.empty){for(const [id,p] of Object.entries(old))await col.doc(id).set({...p});localStorage.removeItem('khata');$('msg').textContent='আগের হিসাব অনলাইনে তোলা হয়েছে।'}
+   }catch(e){$('msg').textContent='আগের হিসাব অনলাইনে তোলা যায়নি।'}
+  },()=>$('msg').textContent='খাতা লোড হয়নি। Firebase-এর Rules দেখুন।');
+ });
+}
 </script>
