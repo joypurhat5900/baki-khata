@@ -114,7 +114,7 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 <div class="row"><input id="find" placeholder="🔍 নাম বা নম্বর খুঁজুন"></div>
 <p id="count"></p><ul id="list"></ul>
 </section>
-<section id="addpage"><h2>নতুন ক্রেতা</h2><div class="row"><input id="name" placeholder="ক্রেতার নাম *"></div><div class="row"><input id="phone" type="tel" placeholder="মোবাইল নম্বর *"></div><div class="row"><label>📷 ক্রেতার ছবি (ঐচ্ছিক)<input id="cpic" type="file" accept="image/*"></label></div><p id="am" role="status"></p><div class="row"><button id="add" class="main grow" disabled>যোগ করুন</button></div></section>
+<section id="addpage"><h2>নতুন ক্রেতা</h2><div class="row"><button id="pick" class="grow">📇 ফোনবুক থেকে নিন</button></div><div class="row"><input id="name" placeholder="ক্রেতার নাম *"></div><div class="row"><input id="phone" type="tel" placeholder="মোবাইল নম্বর *"></div><div class="row"><label>📷 ক্রেতার ছবি (ঐচ্ছিক)<input id="cpic" type="file" accept="image/*"></label></div><p id="am" role="status"></p><div class="row"><button id="add" class="main grow" disabled>যোগ করুন</button></div></section>
 <section id="one" hidden>
 <div class="row"><button id="back" aria-label="ফিরে যান">←</button><img id="face" alt="ক্রেতার ছবি" hidden><h2 id="who" class="grow"></h2><button id="ce">✏️ এডিট</button></div>
 <div class="row"><a id="share" class="btn main grow" target="_blank" rel="noopener" hidden>🔗 গ্রাহককে হিসাবের লিংক পাঠান</a></div>
@@ -134,7 +134,7 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 <p id="setmsg" role="status"></p></details>
 <p id="msg" role="status">খাতা খোলা হচ্ছে…</p>
 <div id="edit" hidden><div><h2>হিস্ট্রি এডিট</h2><div class="row"><select id="et" class="btn grow"><option value="1">দিলাম (বাকি)</option><option value="-1">পেলাম (জমা)</option></select></div><div class="row"><input id="ea" inputmode="decimal" aria-label="টাকা"></div><div class="row"><input id="en" placeholder="বিবরণ"></div><div class="row"><label>📷 নতুন ছবি<input id="ep" type="file" accept="image/*"></label></div><div class="row"><input id="ed" type="date" aria-label="তারিখ"></div><p id="em" role="status"></p><div class="row"><button id="es" class="main grow">সেভ</button><button id="ex" class="due">মুছুন</button><button id="ec">বাতিল</button></div></div></div>
-<div id="cust" class="sheet" hidden><div><h2>গ্রাহক এডিট</h2><div class="row"><input id="cn" placeholder="নাম"></div><div class="row"><input id="cp" type="tel" placeholder="মোবাইল"></div><div class="row"><label>📷 ছবি বদলান<input id="cph" type="file" accept="image/*"></label></div><p id="cm" role="status"></p><div class="row"><button id="cs" class="main grow">সেভ</button><button id="cc">বাতিল</button></div><div class="row"><button id="del" class="due grow">গ্রাহক মুছুন</button></div></div></div>
+<div id="cust" class="sheet" hidden><div><h2>গ্রাহক এডিট</h2><div class="row"><button id="pick2" class="grow">📇 ফোনবুক থেকে নিন</button></div><div class="row"><input id="cn" placeholder="নাম"></div><div class="row"><input id="cp" type="tel" placeholder="মোবাইল"></div><div class="row"><label>📷 ছবি বদলান<input id="cph" type="file" accept="image/*"></label></div><p id="cm" role="status"></p><div class="row"><button id="cs" class="main grow">সেভ</button><button id="cc">বাতিল</button></div><div class="row"><button id="del" class="due grow">গ্রাহক মুছুন</button></div></div></div>
 <nav id="dock"><button id="homebtn">🏠 হোম</button><button id="new">＋ ক্রেতা</button><button id="gear">⚙️ সেটিংস</button><button id="out" hidden>🚪 লগআউট</button></nav>
 </main>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
@@ -279,6 +279,11 @@ function draw(){
  $('face').hidden=true;if(p.pic){const id=cur;face(p.pic).then(v=>{if(v&&cur===id){$('face').src=v;$('face').hidden=false;$('face').onclick=()=>showPhoto(v)}})}
  const n2=p.phone.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'').replace(/^0/,'880');
  $('share').hidden=!p.sid;$('share').href='https://wa.me/'+n2+'?text='+encodeURIComponent('আপনার বাকির হিসাব: '+location.href.split('#')[0]+'#c='+p.sid);
+ let n=p.phone.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'');if(n.startsWith('0'))n='88'+n;
+ $('call').hidden=!n;$('call').href='tel:+'+n;
+ const tg=[SHOP,'প্রিয় '+p.name+',','মোট বাকি: '+tk(Math.max(0,bal(p))),'দয়া করে পরিশোধ করুন।'];
+ if(p.sid)tg.push(location.href.split('#')[0]+'#c='+p.sid);
+ $('wa').hidden=!n||bal(p)<=0;$('wa').href='https://wa.me/'+n+'?text='+encodeURIComponent(tg.join('\n'));
  $('bal').textContent=label(bal(p));$('bal').className=bal(p)>0?'due':'paid';
  $('hist').replaceChildren(...p.tx.slice().reverse().map(entryRow));
 }
@@ -415,4 +420,12 @@ $('del').onclick=async()=>{if(people[cur].tx.length){$('cm').textContent='বা
 const bar=document.createElement('div');bar.className='row';
 for(const [id,text] of [['note','📝 বিবরণ'],['date','📅 তারিখ'],['pic','📷 ছবি']]){const b=document.createElement('button');b.className='grow';b.textContent=text;b.onclick=()=>{const r=$(id).closest('.row');r.hidden=!r.hidden};bar.append(b)}
 $('note').closest('.row').before(bar);fold();
+async function pickContact(nameEl,phoneEl,msgEl){
+ if(!('contacts' in navigator&&'ContactsManager' in window)){msgEl.textContent='এই ফোন বা ব্রাউজারে ফোনবুক নেওয়া যায় না। Android-এর Chrome ব্যবহার করুন।';return}
+ try{const r=await navigator.contacts.select(['name','tel'],{multiple:false});if(!r.length)return;
+  let t=(r[0].tel&&r[0].tel[0]||'').replace(/\D/g,'');if(t.startsWith('88')&&t.length===13)t=t.slice(2);
+  nameEl.value=r[0].name&&r[0].name[0]||nameEl.value;phoneEl.value=t;msgEl.textContent=''}
+ catch(e){msgEl.textContent='ফোনবুক খোলা যায়নি।'}}
+$('pick').onclick=()=>pickContact($('name'),$('phone'),$('am'));
+$('pick2').onclick=()=>pickContact($('cn'),$('cp'),$('cm'));
 </script>
