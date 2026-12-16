@@ -118,13 +118,13 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 <header><h1>বাকির খাতা</h1><div class="sum"><div>পাবো<b id="total">…</b></div><div>দেবো<b id="owe">…</b></div></div></header>
 <div id="reqs" hidden></div>
 <div class="row"><input id="find" placeholder="🔍 নাম বা নম্বর খুঁজুন"></div>
-<div class="row"><button id="allpdf" class="grow">📄 সব গ্রাহকের স্টেটমেন্ট (A4 PDF)</button></div>
+<div class="row"><button id="allpdf" class="grow">📄 সব গ্রাহকের স্টেটমেন্ট (A4 PDF, ১ পাতা)</button></div>
 <p id="count"></p><ul id="list"></ul>
 </section>
 <section id="addpage"><h2>নতুন ক্রেতা</h2><div class="row"><button id="pick" class="grow">📇 ফোনবুক থেকে নিন</button></div><div class="row"><input id="name" placeholder="ক্রেতার নাম *"></div><div class="row"><input id="phone" type="tel" placeholder="মোবাইল নম্বর *"></div><div class="row"><label>📷 ক্রেতার ছবি (ঐচ্ছিক)<input id="cpic" type="file" accept="image/*"></label></div><p id="am" role="status"></p><div class="row"><button id="add" class="main grow" disabled>যোগ করুন</button></div></section>
 <section id="one" hidden>
 <div class="row"><button id="back" aria-label="ফিরে যান">←</button><img id="face" alt="ক্রেতার ছবি" hidden><h2 id="who" class="grow"></h2><button id="ce">✏️ এডিট</button></div>
-<div class="row"><a id="share" class="btn main grow" target="_blank" rel="noopener" hidden>🔗 লিংক পাঠান</a><button id="stmt" class="grow">📄 স্টেটমেন্ট</button></div>
+<div class="row"><a id="share" class="btn main grow" target="_blank" rel="noopener" hidden>🔗 লিংক পাঠান</a><button id="stmt" class="main grow">📄 স্টেটমেন্ট</button></div>
 <p id="bal"></p>
 <div class="row"><a id="call" class="btn grow">📞 কল</a><a id="wa" class="btn grow" target="_blank" rel="noopener">🔔 তাগাদা</a></div>
 <div class="row"><input id="give" inputmode="decimal" placeholder="৳ দিলাম"><input id="got" inputmode="decimal" placeholder="৳ পেলাম"></div>
@@ -135,7 +135,7 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 <ul id="hist"></ul>
 </section>
 <details id="set"><summary class="btn">⚙️ সেটিংস</summary>
-<h2>ডাউনলোড</h2><div class="row"><button id="allcsv" class="grow">📊 সব হিসাব (Excel / CSV)</button></div>
+<h2>ডাউনলোড</h2><div class="row"><button id="allcsv" class="grow">📊 সব হিসাব (Excel)</button></div>
 <h2>PIN পরিবর্তন</h2><div class="row"><input id="oldpin" type="password" inputmode="numeric" maxlength="4" placeholder="পুরনো PIN"><input id="newpin" type="password" inputmode="numeric" maxlength="4" placeholder="নতুন PIN"></div><div class="row"><button id="pinsave" class="main grow">PIN বদলান</button></div>
 <div id="paybox" hidden><h2>পেমেন্ট নম্বর</h2><div class="row"><input id="pn" type="tel" placeholder="পার্সোনাল নম্বর"></div><div class="row"><input id="an" type="tel" placeholder="এজেন্ট নম্বর"></div><div class="row"><button id="paysave" class="main grow">নম্বর সেভ করুন</button></div></div>
 <div id="pwbox" hidden><h2>পাসওয়ার্ড পরিবর্তন</h2><div class="row"><input id="oldpw" type="password" placeholder="পুরনো পাসওয়ার্ড"></div><div class="row"><input id="newpw" type="password" placeholder="নতুন পাসওয়ার্ড (৬+ অক্ষর)"></div><div class="row"><button id="pwsave" class="main grow">পাসওয়ার্ড বদলান</button></div></div>
@@ -149,6 +149,7 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 // ↓↓↓ Firebase থেকে পাওয়া আপনার তথ্য এখানে বসান ↓↓↓
 const FB={apiKey:"AIzaSyDEMJIb5LN5W_b5iKEBAF3HI56YRWbdEcI",authDomain:"bakir-khata-44769.firebaseapp.com",projectId:"bakir-khata-44769",appId:"1:712494905554:web:2faeaeca98668de114150b"};
@@ -469,11 +470,24 @@ function allSummary(){const d=docHead('সব গ্রাহকের হিস
  d.append(mkEl('br'),table(['ক্রম','নাম','মোবাইল','শেষ লেনদেন','ব্যালেন্স'],rows,4));
  const due=L.reduce((s,p)=>s+Math.max(0,bal(p)),0),adv=L.reduce((s,p)=>s+Math.max(0,-bal(p)),0);
  d.append(mkEl('h2','মোট পাওনা: '+tk(due)+(adv?'   |   মোট অগ্রিম: '+tk(adv):'')));return d}
-function downloadCSV(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"',out=[['গ্রাহক','মোবাইল','তারিখ ও সময়','ধরন','টাকা','বিবরণ','ব্যালেন্স'].map(q).join(',')];
- Object.values(people).forEach(p=>{if(!p.tx.length)out.push([p.name,p.phone,'','','','',0].map(q).join(','));withBal(p).forEach(t=>out.push([p.name,p.phone,fdt(t.d),t.a>0?'বাকি':'জমা',Math.abs(t.a),t.n||'',t.b].map(q).join(',')))});
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+out.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='baki-khata-'+new Date().toLocaleDateString('en-CA')+'.csv';document.body.append(a);a.click();a.remove()}
+function downloadXLSX(){
+ if(!window.XLSX){$('msg').textContent='Excel তৈরির টুল লোড হয়নি। ইন্টারনেট দেখে পেজ Refresh করুন।';return}
+ const L=Object.values(people).sort((x,y)=>bal(y)-bal(x));
+ if(!L.length){$('msg').textContent='এখনো কোনো ক্রেতা নেই।';return}
+ const wb=XLSX.utils.book_new(),used=new Set(['সব হিসাব']);
+ const add=(name,rows,widths)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=widths.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,name)};
+ const sum=[[SHOP],[SHOP_ADDR],['তৈরির সময়: '+fdt(Date.now())],[],['ক্রম','গ্রাহক','মোবাইল','শেষ লেনদেন','ব্যালেন্স (+ বাকি / − অগ্রিম)']];
+ L.forEach((p,i)=>sum.push([i+1,p.name,p.phone,p.tx.length?fdt(p.tx[p.tx.length-1].d):'',bal(p)]));
+ sum.push([],['','','','মোট পাওনা',L.reduce((a,p)=>a+Math.max(0,bal(p)),0)],['','','','মোট অগ্রিম',L.reduce((a,p)=>a+Math.max(0,-bal(p)),0)]);
+ add('সব হিসাব',sum,[6,28,16,24,26]);
+ L.forEach(p=>{let nm=p.name.replace(/[\[\]:*?\/\\]/g,'').trim().slice(0,28)||'গ্রাহক',k=nm,i=2;while(used.has(k.toLowerCase()))k=nm.slice(0,26)+' '+i++;used.add(k.toLowerCase());
+  const rows=[[SHOP],['গ্রাহক: '+p.name],['মোবাইল: '+p.phone],['তৈরির সময়: '+fdt(Date.now())],[],['ক্রম','তারিখ ও সময়','ধরন','বিবরণ','বাকি','জমা','ব্যালেন্স']];
+  withBal(p).forEach((t,j)=>rows.push([j+1,fdt(t.d),t.a>0?'বাকি':'জমা',t.n||'',t.a>0?t.a:'',t.a<0?-t.a:'',t.b]));
+  rows.push([],['','','','মোট '+(bal(p)<0?'অগ্রিম':'বাকি'),'','',Math.abs(bal(p))]);
+  add(k,rows,[6,24,8,30,12,12,14])});
+ XLSX.writeFile(wb,'baki-khata-'+new Date().toLocaleDateString('en-CA')+'.xlsx')}
 $('stmt').onclick=()=>printDoc(customerStatement(people[cur]));
 $('allpdf').onclick=()=>{if(!Object.keys(people).length){$('msg').textContent='এখনো কোনো ক্রেতা নেই।';return}
- const w=mkEl('div');w.append(allSummary());Object.values(people).sort((a,b)=>bal(b)-bal(a)).forEach(p=>{if(!p.tx.length)return;const pg=mkEl('div','','pg');pg.append(customerStatement(p));w.append(pg)});printDoc(w)};
-$('allcsv').onclick=downloadCSV;
+ printDoc(allSummary())};
+$('allcsv').onclick=downloadXLSX;
 </script>
