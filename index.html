@@ -81,7 +81,7 @@ header{-webkit-mask:none;mask:none;border-radius:36px 8px 36px 8px;box-shadow:8p
 header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2px 0 #0006}
 .sign div{border-block:1px dashed #ffffff88;padding:6px 0;margin:8px 0}
 .sign a{display:inline-block;background:#fff;color:#0f2f2a!important;border-radius:30px;padding:3px 16px;text-decoration:none;font-weight:600}
-.payspace{height:110px}
+.payspace{height:130px}
 .paybar{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:496px;margin:auto;display:flex;gap:10px;align-items:center}
 .paybar .help{font-size:.85rem;padding:8px 12px;flex:none}
 .paybar .pay{flex:1;font-size:1.35rem;padding:14px;border:0;background:#c8f25b;color:#10231f;box-shadow:0 6px 18px #0005}
@@ -104,6 +104,8 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 @media print{@page{size:A4;margin:14mm}body.printing{background:#fff!important;color:#000!important;padding:0!important}body.printing>*:not(#pr){display:none!important}body.printing #pr{display:block!important;font-family:'Anek Bangla',sans-serif;font-size:11pt;color:#000}}
 #pr h1{margin:0;font-size:20pt}#pr h2{font-size:13pt;margin:14px 0 6px}#pr .top{text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
 #pr table{width:100%;border-collapse:collapse}#pr th,#pr td{border:1px solid #444;padding:4px 6px;font-size:10pt;text-align:left}#pr th{background:#eee}#pr thead{display:table-header-group}#pr tr{break-inside:avoid}#pr .r{text-align:right;white-space:nowrap}
+#pr .pg{break-before:page}
+.paybar .col{display:flex;flex-direction:column;gap:6px}.paybar .col>*{text-align:center}
 </style>
 <main id="lock">
 <h2 id="pt"></h2>
@@ -116,12 +118,13 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 <header><h1>বাকির খাতা</h1><div class="sum"><div>পাবো<b id="total">…</b></div><div>দেবো<b id="owe">…</b></div></div></header>
 <div id="reqs" hidden></div>
 <div class="row"><input id="find" placeholder="🔍 নাম বা নম্বর খুঁজুন"></div>
+<div class="row"><button id="allpdf" class="grow">📄 সব গ্রাহকের স্টেটমেন্ট (A4 PDF)</button></div>
 <p id="count"></p><ul id="list"></ul>
 </section>
 <section id="addpage"><h2>নতুন ক্রেতা</h2><div class="row"><button id="pick" class="grow">📇 ফোনবুক থেকে নিন</button></div><div class="row"><input id="name" placeholder="ক্রেতার নাম *"></div><div class="row"><input id="phone" type="tel" placeholder="মোবাইল নম্বর *"></div><div class="row"><label>📷 ক্রেতার ছবি (ঐচ্ছিক)<input id="cpic" type="file" accept="image/*"></label></div><p id="am" role="status"></p><div class="row"><button id="add" class="main grow" disabled>যোগ করুন</button></div></section>
 <section id="one" hidden>
 <div class="row"><button id="back" aria-label="ফিরে যান">←</button><img id="face" alt="ক্রেতার ছবি" hidden><h2 id="who" class="grow"></h2><button id="ce">✏️ এডিট</button></div>
-<div class="row"><a id="share" class="btn main grow" target="_blank" rel="noopener" hidden>🔗 গ্রাহককে হিসাবের লিংক পাঠান</a></div>
+<div class="row"><a id="share" class="btn main grow" target="_blank" rel="noopener" hidden>🔗 লিংক পাঠান</a><button id="stmt" class="grow">📄 স্টেটমেন্ট</button></div>
 <p id="bal"></p>
 <div class="row"><a id="call" class="btn grow">📞 কল</a><a id="wa" class="btn grow" target="_blank" rel="noopener">🔔 তাগাদা</a></div>
 <div class="row"><input id="give" inputmode="decimal" placeholder="৳ দিলাম"><input id="got" inputmode="decimal" placeholder="৳ পেলাম"></div>
@@ -129,11 +132,10 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 <div class="row"><label>📷 ছবি (ঐচ্ছিক)<input id="pic" type="file" accept="image/*"></label></div>
 <div class="row"><input id="date" type="date" aria-label="তারিখ"></div>
 <div class="row"><button id="ok" class="main grow">নিশ্চিত</button></div>
-<div class="row"><button id="stmt" class="grow">📄 স্টেটমেন্ট (A4 PDF)</button></div>
 <ul id="hist"></ul>
 </section>
 <details id="set"><summary class="btn">⚙️ সেটিংস</summary>
-<h2>ডাউনলোড</h2><div class="row"><button id="allpdf" class="grow">📄 সব গ্রাহকের তালিকা (A4 PDF)</button></div><div class="row"><button id="allcsv" class="grow">📊 সব হিসাব (Excel / CSV)</button></div>
+<h2>ডাউনলোড</h2><div class="row"><button id="allcsv" class="grow">📊 সব হিসাব (Excel / CSV)</button></div>
 <h2>PIN পরিবর্তন</h2><div class="row"><input id="oldpin" type="password" inputmode="numeric" maxlength="4" placeholder="পুরনো PIN"><input id="newpin" type="password" inputmode="numeric" maxlength="4" placeholder="নতুন PIN"></div><div class="row"><button id="pinsave" class="main grow">PIN বদলান</button></div>
 <div id="paybox" hidden><h2>পেমেন্ট নম্বর</h2><div class="row"><input id="pn" type="tel" placeholder="পার্সোনাল নম্বর"></div><div class="row"><input id="an" type="tel" placeholder="এজেন্ট নম্বর"></div><div class="row"><button id="paysave" class="main grow">নম্বর সেভ করুন</button></div></div>
 <div id="pwbox" hidden><h2>পাসওয়ার্ড পরিবর্তন</h2><div class="row"><input id="oldpw" type="password" placeholder="পুরনো পাসওয়ার্ড"></div><div class="row"><input id="newpw" type="password" placeholder="নতুন পাসওয়ার্ড (৬+ অক্ষর)"></div><div class="row"><button id="pwsave" class="main grow">পাসওয়ার্ড বদলান</button></div></div>
@@ -156,6 +158,7 @@ if(FB.apiKey&&window.firebase)firebase.initializeApp(FB);
 if(location.hash.startsWith('#c=')){
  const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
  const tk=n=>'৳'+n.toLocaleString('bn-BD'),m=document.createElement('main');
+ const bals=d=>{let run=d.bal;const out=[];for(let i=d.tx.length-1;i>=0;i--){const t=d.tx[i],b=typeof t.b==='number'?t.b:run;out.unshift({...t,b});run=Math.round((b-t.a)*100)/100}return out};
  let cfg={personal:'01754706913',agent:'01705311391'},cfgLoaded=false;
  m.textContent='হিসাব আনা হচ্ছে…';document.querySelectorAll('main').forEach(x=>x.remove());document.body.append(m);
  const bad=()=>m.textContent='হিসাব পাওয়া যায়নি। ইন্টারনেট দেখুন বা দোকানদারকে জানান।';
@@ -169,7 +172,7 @@ if(location.hash.startsWith('#c=')){
   const box=el('div','','grow');who.style.margin='0';box.style.textAlign='center';box.append(who,el('div','আপনার হিসাব'));top.append(box);
   const b=el('p',(d.bal<0?'অগ্রিম জমা ':'বাকি ')+tk(Math.abs(d.bal)),d.bal>0?'due':'paid');b.id='bal';
   const u=document.createElement('ul');u.id='hist';
-  d.tx.slice().reverse().forEach(t=>{const li=el('li',''),k=el('div',t.a>0?'বাকি':'জমা','kind '+(t.a>0?'due':'paid')),mid=el('div',t.n,'mid');k.append(el('small',new Date(t.d).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'})));if(typeof t.b==='number')k.append(el('small',(t.b<0?'তখন অগ্রিম ':'তখন বাকি ')+tk(Math.abs(t.b))));
+  bals(d).reverse().forEach(t=>{const li=el('li',''),k=el('div',t.a>0?'বাকি':'জমা','kind '+(t.a>0?'due':'paid')),mid=el('div',t.n,'mid');k.append(el('small',new Date(t.d).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'})));if(typeof t.b==='number')k.append(el('small',(t.b<0?'তখন অগ্রিম ':'তখন বাকি ')+tk(Math.abs(t.b))));
    if(t.i){const btn=el('button','📷 ছবি');btn.onclick=()=>firebase.firestore().collection('photos').doc(t.i).get().then(r=>{const o=el('div','','shot'),im=new Image();im.src=r.data().data;o.append(im);o.onclick=()=>o.remove();document.body.append(o)}).catch(()=>btn.textContent='ছবি পাওয়া যায়নি');mid.append(document.createElement('br'),btn)}
    li.append(k,mid,el('b',(t.a>0?'+':'−')+tk(Math.abs(t.a)),t.a>0?'due':'paid'));u.append(li)});
   const bar=el('div','','paybar'),help=el('a','💬 সাহায্য','btn help'),pay=el('button','পরিশোধ করুন','pay');
@@ -208,7 +211,16 @@ if(location.hash.startsWith('#c=')){
    const ra=R();ra.append(amt);
    c.append(el('h2','বাকি পরিশোধ'),due,lab('কত টাকা দিচ্ছেন'),ra,lab('কোথায় পাঠাবেন'),rk,lab('কোন মাধ্যমে'),chips,box,rb,lab('টাকা পাঠানোর পর'),rt,msg,rs,rx);
    o.append(c);document.body.append(o)};
-  bar.append(help,pay);
+  const stm=el('button','📄 স্টেটমেন্ট','btn help'),col=el('div','','col');
+  stm.onclick=()=>{const w=el('div',''),top2=el('div','','top');top2.append(el('h1','কিবরিয়া ভ্যারাইটি স্টোর'),el('div','ঠিকানা: ক্যাডেট কলেজ মোড়, নেসকো অফিসের সামনে, জয়পুরহাট। মোবাইল: ০১৭৫৪৭০৬৯১৩'));
+   w.append(top2,el('h2','হিসাবের স্টেটমেন্ট'),el('div','নাম: '+d.name),el('div','তৈরির সময়: '+new Date().toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'})),document.createElement('br'));
+   const tb=document.createElement('table'),hd=document.createElement('thead'),hr=document.createElement('tr');
+   ['ক্রম','তারিখ ও সময়','বিবরণ','বাকি','জমা','ব্যালেন্স'].forEach(x=>hr.append(el('th',x)));hd.append(hr);tb.append(hd);const bd=document.createElement('tbody');
+   bals(d).forEach((t,i)=>{const tr=document.createElement('tr');[String(i+1),new Date(t.d).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'}),t.n||'',t.a>0?tk(t.a):'',t.a<0?tk(-t.a):'',tk(Math.abs(t.b))+(t.b>0?' বাকি':t.b<0?' অগ্রিম':'')].forEach((x,j)=>tr.append(el('td',x,j>=3?'r':'')));bd.append(tr)});
+   tb.append(bd);w.append(tb,el('h2','মোট '+(d.bal<0?'অগ্রিম জমা: ':'বাকি: ')+tk(Math.abs(d.bal))));
+   const pr=document.getElementById('pr');pr.replaceChildren(w);document.body.classList.add('printing');
+   const done=()=>{document.body.classList.remove('printing');pr.replaceChildren();removeEventListener('afterprint',done)};addEventListener('afterprint',done);setTimeout(()=>window.print(),80)};
+  col.append(help,stm);bar.append(col,pay);
   m.replaceChildren(h,top,b,u,el('div','','payspace'),bar)},bad)}catch(e){bad()}
 }
 addEventListener('hashchange',()=>location.reload());
@@ -461,6 +473,7 @@ function downloadCSV(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"',out=[['�
  Object.values(people).forEach(p=>{if(!p.tx.length)out.push([p.name,p.phone,'','','','',0].map(q).join(','));withBal(p).forEach(t=>out.push([p.name,p.phone,fdt(t.d),t.a>0?'বাকি':'জমা',Math.abs(t.a),t.n||'',t.b].map(q).join(',')))});
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+out.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='baki-khata-'+new Date().toLocaleDateString('en-CA')+'.csv';document.body.append(a);a.click();a.remove()}
 $('stmt').onclick=()=>printDoc(customerStatement(people[cur]));
-$('allpdf').onclick=()=>printDoc(allSummary());
+$('allpdf').onclick=()=>{if(!Object.keys(people).length){$('msg').textContent='এখনো কোনো ক্রেতা নেই।';return}
+ const w=mkEl('div');w.append(allSummary());Object.values(people).sort((a,b)=>bal(b)-bal(a)).forEach(p=>{if(!p.tx.length)return;const pg=mkEl('div','','pg');pg.append(customerStatement(p));w.append(pg)});printDoc(w)};
 $('allcsv').onclick=downloadCSV;
 </script>
