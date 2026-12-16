@@ -100,6 +100,10 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 .numbox{background:var(--top);color:#fff;border-radius:18px 4px;padding:12px;text-align:center;margin:10px 0;border:2px dashed var(--hi)}
 .numbox b{display:block;font-size:1.6rem;letter-spacing:.06em}.numbox .big{color:var(--hi);font-size:1.3rem}
 .lbl{font-weight:600;margin:8px 0 2px}
+#pr{display:none}
+@media print{@page{size:A4;margin:14mm}body.printing{background:#fff!important;color:#000!important;padding:0!important}body.printing>*:not(#pr){display:none!important}body.printing #pr{display:block!important;font-family:'Anek Bangla',sans-serif;font-size:11pt;color:#000}}
+#pr h1{margin:0;font-size:20pt}#pr h2{font-size:13pt;margin:14px 0 6px}#pr .top{text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
+#pr table{width:100%;border-collapse:collapse}#pr th,#pr td{border:1px solid #444;padding:4px 6px;font-size:10pt;text-align:left}#pr th{background:#eee}#pr thead{display:table-header-group}#pr tr{break-inside:avoid}#pr .r{text-align:right;white-space:nowrap}
 </style>
 <main id="lock">
 <h2 id="pt"></h2>
@@ -125,9 +129,11 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 <div class="row"><label>📷 ছবি (ঐচ্ছিক)<input id="pic" type="file" accept="image/*"></label></div>
 <div class="row"><input id="date" type="date" aria-label="তারিখ"></div>
 <div class="row"><button id="ok" class="main grow">নিশ্চিত</button></div>
+<div class="row"><button id="stmt" class="grow">📄 স্টেটমেন্ট (A4 PDF)</button></div>
 <ul id="hist"></ul>
 </section>
 <details id="set"><summary class="btn">⚙️ সেটিংস</summary>
+<h2>ডাউনলোড</h2><div class="row"><button id="allpdf" class="grow">📄 সব গ্রাহকের তালিকা (A4 PDF)</button></div><div class="row"><button id="allcsv" class="grow">📊 সব হিসাব (Excel / CSV)</button></div>
 <h2>PIN পরিবর্তন</h2><div class="row"><input id="oldpin" type="password" inputmode="numeric" maxlength="4" placeholder="পুরনো PIN"><input id="newpin" type="password" inputmode="numeric" maxlength="4" placeholder="নতুন PIN"></div><div class="row"><button id="pinsave" class="main grow">PIN বদলান</button></div>
 <div id="paybox" hidden><h2>পেমেন্ট নম্বর</h2><div class="row"><input id="pn" type="tel" placeholder="পার্সোনাল নম্বর"></div><div class="row"><input id="an" type="tel" placeholder="এজেন্ট নম্বর"></div><div class="row"><button id="paysave" class="main grow">নম্বর সেভ করুন</button></div></div>
 <div id="pwbox" hidden><h2>পাসওয়ার্ড পরিবর্তন</h2><div class="row"><input id="oldpw" type="password" placeholder="পুরনো পাসওয়ার্ড"></div><div class="row"><input id="newpw" type="password" placeholder="নতুন পাসওয়ার্ড (৬+ অক্ষর)"></div><div class="row"><button id="pwsave" class="main grow">পাসওয়ার্ড বদলান</button></div></div>
@@ -137,6 +143,7 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 <div id="cust" class="sheet" hidden><div><h2>গ্রাহক এডিট</h2><div class="row"><button id="pick2" class="grow">📇 ফোনবুক থেকে নিন</button></div><div class="row"><input id="cn" placeholder="নাম"></div><div class="row"><input id="cp" type="tel" placeholder="মোবাইল"></div><div class="row"><label>📷 ছবি বদলান<input id="cph" type="file" accept="image/*"></label></div><p id="cm" role="status"></p><div class="row"><button id="cs" class="main grow">সেভ</button><button id="cc">বাতিল</button></div><div class="row"><button id="del" class="due grow">গ্রাহক মুছুন</button></div></div></div>
 <nav id="dock"><button id="homebtn">🏠 হোম</button><button id="new">＋ ক্রেতা</button><button id="gear">⚙️ সেটিংস</button><button id="out" hidden>🚪 লগআউট</button></nav>
 </main>
+<div id="pr"></div>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
@@ -162,7 +169,7 @@ if(location.hash.startsWith('#c=')){
   const box=el('div','','grow');who.style.margin='0';box.style.textAlign='center';box.append(who,el('div','আপনার হিসাব'));top.append(box);
   const b=el('p',(d.bal<0?'অগ্রিম জমা ':'বাকি ')+tk(Math.abs(d.bal)),d.bal>0?'due':'paid');b.id='bal';
   const u=document.createElement('ul');u.id='hist';
-  d.tx.slice().reverse().forEach(t=>{const li=el('li',''),k=el('div',t.a>0?'বাকি':'জমা','kind '+(t.a>0?'due':'paid')),mid=el('div',t.n,'mid');k.append(el('small',new Date(t.d).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'})));
+  d.tx.slice().reverse().forEach(t=>{const li=el('li',''),k=el('div',t.a>0?'বাকি':'জমা','kind '+(t.a>0?'due':'paid')),mid=el('div',t.n,'mid');k.append(el('small',new Date(t.d).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'})));if(typeof t.b==='number')k.append(el('small',(t.b<0?'তখন অগ্রিম ':'তখন বাকি ')+tk(Math.abs(t.b))));
    if(t.i){const btn=el('button','📷 ছবি');btn.onclick=()=>firebase.firestore().collection('photos').doc(t.i).get().then(r=>{const o=el('div','','shot'),im=new Image();im.src=r.data().data;o.append(im);o.onclick=()=>o.remove();document.body.append(o)}).catch(()=>btn.textContent='ছবি পাওয়া যায়নি');mid.append(document.createElement('br'),btn)}
    li.append(k,mid,el('b',(t.a>0?'+':'−')+tk(Math.abs(t.a)),t.a>0?'due':'paid'));u.append(li)});
   const bar=el('div','','paybar'),help=el('a','💬 সাহায্য','btn help'),pay=el('button','পরিশোধ করুন','pay');
@@ -250,9 +257,10 @@ function notify(p,tx){
  r.append(sms,wa,skip);c.append(mk('h2','গ্রাহককে জানান'),pre,r);o.append(c);document.body.append(o)}
 const faces={};
 const face=id=>faces[id]||(faces[id]=Promise.resolve(photo.get(id)).catch(()=>{delete faces[id]}));
-function entryRow(t){
+function entryRow(t,b){
  const li=row(t.a>0?'বাকি':'জমা',new Date(t.d).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'}),(t.a>0?'+':'−')+tk(Math.abs(t.a)),t.a>0?'due':'paid');
  li.firstChild.className='kind '+(t.a>0?'due':'paid');
+ if(typeof b==='number'){const s2=document.createElement('small');s2.textContent=(b<0?'তখন অগ্রিম ':'তখন বাকি ')+tk(Math.abs(b));li.firstChild.append(s2)}
  const m=document.createElement('div');m.className='mid';m.textContent=t.n;
  if(t.i){const b=document.createElement('button');b.textContent='📷 ছবি';b.onclick=async e=>{e.stopPropagation();try{const v=await photo.get(t.i);v?showPhoto(v):$('msg').textContent='ছবি পাওয়া যায়নি।'}catch(x){$('msg').textContent='ছবি আনা যায়নি।'}};m.append(document.createElement('br'),b)}
  li.insertBefore(m,li.lastChild);return li}
@@ -285,7 +293,7 @@ function draw(){
  if(p.sid)tg.push(location.href.split('#')[0]+'#c='+p.sid);
  $('wa').hidden=!n||bal(p)<=0;$('wa').href='https://wa.me/'+n+'?text='+encodeURIComponent(tg.join('\n'));
  $('bal').textContent=label(bal(p));$('bal').className=bal(p)>0?'due':'paid';
- $('hist').replaceChildren(...p.tx.slice().reverse().map(entryRow));
+ $('hist').replaceChildren(...withBal(p).reverse().map(t=>entryRow(t,t.b)));
 }
 function open(id){cur=id;$('pic').value='';$('give').value=$('got').value=$('note').value='';$('date').value=today();disarm();draw()}
 function disarm(){fold();$('cust').hidden=true}
@@ -363,7 +371,7 @@ else{
   photo={put:(id,data)=>pics.doc(id).set({owner:u.uid,data}),get:async id=>(await pics.doc(id).get()).data()?.data,del:id=>pics.doc(id).delete()};
   const base=fs.collection('shops/'+u.uid+'/customers'),share=id=>fs.collection('shares').doc(id);
   col={doc:id=>({
-   set:p=>{p.sid=p.sid||[...crypto.getRandomValues(new Uint8Array(10))].map(x=>(x%36).toString(36)).join('');const w=fs.batch();w.set(base.doc(id),p);w.set(share(p.sid),{owner:u.uid,name:p.name,bal:bal(p),tx:p.tx.slice(-50),pic:p.pic||''});$('msg').textContent='সেভ হচ্ছে…';return w.commit()},
+   set:p=>{p.sid=p.sid||[...crypto.getRandomValues(new Uint8Array(10))].map(x=>(x%36).toString(36)).join('');const w=fs.batch();w.set(base.doc(id),p);w.set(share(p.sid),{owner:u.uid,name:p.name,bal:bal(p),tx:withBal(p).slice(-50),pic:p.pic||''});$('msg').textContent='সেভ হচ্ছে…';return w.commit()},
    delete:()=>{const w=fs.batch();w.delete(base.doc(id));if(people[id].sid)w.delete(share(people[id].sid));return w.commit()}})};
   let first=true;
   stop=base.onSnapshot({includeMetadataChanges:true},async q=>{
@@ -428,4 +436,31 @@ async function pickContact(nameEl,phoneEl,msgEl){
  catch(e){msgEl.textContent='ফোনবুক খোলা যায়নি।'}}
 $('pick').onclick=()=>pickContact($('name'),$('phone'),$('am'));
 $('pick2').onclick=()=>pickContact($('cn'),$('cp'),$('cm'));
+const SHOP_ADDR='ঠিকানা: ক্যাডেট কলেজ মোড়, নেসকো অফিসের সামনে, জয়পুরহাট। মোবাইল: ০১৭৫৪৭০৬৯১৩';
+const fdt=t=>new Date(t).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'});
+function withBal(p){let b=0;return p.tx.map(t=>({...t,b:(b=Math.round((b+t.a)*100)/100)}))}
+const balText=b=>tk(Math.abs(b))+(b>0?' বাকি':b<0?' অগ্রিম':'');
+function printDoc(node){const r=$('pr');r.replaceChildren(node);document.body.classList.add('printing');
+ const done=()=>{document.body.classList.remove('printing');r.replaceChildren();removeEventListener('afterprint',done)};
+ addEventListener('afterprint',done);$('msg').textContent='প্রিন্ট বক্সে “Save as PDF” বেছে নিন।';setTimeout(()=>window.print(),80)}
+function mkEl(t,x,c){const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+function table(heads,rows,rightFrom){const t=mkEl('table'),h=mkEl('thead'),hr=mkEl('tr');heads.forEach(x=>hr.append(mkEl('th',x)));h.append(hr);t.append(h);const b=mkEl('tbody');
+ rows.forEach(r=>{const tr=mkEl('tr');r.forEach((x,i)=>tr.append(mkEl('td',x,i>=rightFrom?'r':'')));b.append(tr)});t.append(b);return t}
+function docHead(title){const d=mkEl('div'),top=mkEl('div','','top');top.append(mkEl('h1',SHOP),mkEl('div',SHOP_ADDR));d.append(top,mkEl('h2',title),mkEl('div','তৈরির সময়: '+fdt(Date.now())));return d}
+function customerStatement(p){const d=docHead('গ্রাহকের স্টেটমেন্ট');
+ d.append(mkEl('div','নাম: '+p.name),mkEl('div','মোবাইল: '+p.phone));
+ const rows=withBal(p).map((t,i)=>[String(i+1),fdt(t.d),t.n||'',t.a>0?tk(t.a):'',t.a<0?tk(-t.a):'',balText(t.b)]);
+ d.append(mkEl('br'),table(['ক্রম','তারিখ ও সময়','বিবরণ','বাকি','জমা','ব্যালেন্স'],rows,3));
+ d.append(mkEl('h2','মোট '+(bal(p)<0?'অগ্রিম জমা: ':'বাকি: ')+tk(Math.abs(bal(p)))));return d}
+function allSummary(){const d=docHead('সব গ্রাহকের হিসাব'),L=Object.values(people).sort((a,b)=>bal(b)-bal(a));
+ const rows=L.map((p,i)=>[String(i+1),p.name,p.phone,p.tx.length?fdt(p.tx[p.tx.length-1].d):'—',balText(bal(p))]);
+ d.append(mkEl('br'),table(['ক্রম','নাম','মোবাইল','শেষ লেনদেন','ব্যালেন্স'],rows,4));
+ const due=L.reduce((s,p)=>s+Math.max(0,bal(p)),0),adv=L.reduce((s,p)=>s+Math.max(0,-bal(p)),0);
+ d.append(mkEl('h2','মোট পাওনা: '+tk(due)+(adv?'   |   মোট অগ্রিম: '+tk(adv):'')));return d}
+function downloadCSV(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"',out=[['গ্রাহক','মোবাইল','তারিখ ও সময়','ধরন','টাকা','বিবরণ','ব্যালেন্স'].map(q).join(',')];
+ Object.values(people).forEach(p=>{if(!p.tx.length)out.push([p.name,p.phone,'','','','',0].map(q).join(','));withBal(p).forEach(t=>out.push([p.name,p.phone,fdt(t.d),t.a>0?'বাকি':'জমা',Math.abs(t.a),t.n||'',t.b].map(q).join(',')))});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+out.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='baki-khata-'+new Date().toLocaleDateString('en-CA')+'.csv';document.body.append(a);a.click();a.remove()}
+$('stmt').onclick=()=>printDoc(customerStatement(people[cur]));
+$('allpdf').onclick=()=>printDoc(allSummary());
+$('allcsv').onclick=downloadCSV;
 </script>
