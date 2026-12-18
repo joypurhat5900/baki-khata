@@ -114,6 +114,7 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 #pr .pg{break-before:page}
 .paybar .col{display:flex;flex-direction:column;gap:6px}.paybar .col>*{text-align:center}
 .brand{display:flex;align-items:center;gap:10px}.brand h1{margin:0}.logo{flex:none}#lock .logo,#login .logo{margin:0 auto 8px;display:block}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#10231f;color:#fff;padding:10px 18px;border-radius:24px;z-index:30;box-shadow:0 4px 14px #0006}#toast[hidden]{display:none}
 </style>
 <main id="lock">
 <svg class="logo" viewBox="0 0 64 64" width="84" height="84" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f2f2a"/><rect x="14" y="12" width="36" height="40" rx="4" fill="#c8f25b"/><rect x="14" y="12" width="7" height="40" rx="3" fill="#8fb82e"/><g fill="none" stroke="#0f2f2a" stroke-width="2.6" stroke-linecap="round"><path d="M27 18h18"/><ellipse cx="36" cy="25" rx="6.5" ry="4.5"/><ellipse cx="36" cy="33" rx="8" ry="5.5"/><path d="M27 43h18M27 47h18"/></g></svg><h2 id="pt"></h2>
@@ -126,7 +127,7 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 <header><div class="brand"><svg class="logo" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f2f2a"/><rect x="14" y="12" width="36" height="40" rx="4" fill="#c8f25b"/><rect x="14" y="12" width="7" height="40" rx="3" fill="#8fb82e"/><g fill="none" stroke="#0f2f2a" stroke-width="2.6" stroke-linecap="round"><path d="M27 18h18"/><ellipse cx="36" cy="25" rx="6.5" ry="4.5"/><ellipse cx="36" cy="33" rx="8" ry="5.5"/><path d="M27 43h18M27 47h18"/></g></svg><h1>বাকির খাতা</h1></div><div class="sum"><div>পাবো<b id="total">…</b></div><div>দেবো<b id="owe">…</b></div></div></header>
 <div id="reqs" hidden></div>
 <div class="row"><input id="find" placeholder="🔍 নাম বা নম্বর খুঁজুন"></div>
-<div class="row"><button id="allpdf" class="grow">📄 সব গ্রাহকের স্টেটমেন্ট (A4 PDF, ১ পাতা)</button></div>
+<div class="row"><button id="allpdf" class="grow">📄 সব গ্রাহকের স্টেটমেন্ট</button></div>
 <p id="count"></p><ul id="list"></ul>
 </section>
 <section id="addpage"><h2>নতুন ক্রেতা</h2><div class="row"><button id="pick" class="grow">📇 ফোনবুক থেকে নিন</button></div><div class="row"><input id="name" placeholder="ক্রেতার নাম *"></div><div class="row"><input id="phone" type="tel" placeholder="মোবাইল নম্বর *"></div><div class="row"><label>📷 ক্রেতার ছবি (ঐচ্ছিক)<input id="cpic" type="file" accept="image/*"></label></div><p id="am" role="status"></p><div class="row"><button id="add" class="main grow" disabled>যোগ করুন</button></div></section>
@@ -510,7 +511,16 @@ function closeTop(){const l=overlays();
  if(l.length){const e=l[l.length-1];if(e.id==='edit'||e.id==='cust')e.hidden=true;else e.remove();return}
  if($('app').classList.contains('s')||$('app').classList.contains('a')){tab(false);return}
  if(cur!==null)open(null)}
-addEventListener('popstate',()=>{if(ignore){ignore=false;return}pushed=false;if(!$('lock').hidden)return;closeTop();sync()});
+let guard=false,exitArmed=false;
+const toast=t=>{let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,2000)};
+addEventListener('pointerdown',()=>{if(!guard){history.pushState({g:1},'');guard=true}},{once:false,capture:true});
+addEventListener('popstate',()=>{
+ if(ignore){ignore=false;return}
+ if(pushed){pushed=false;if($('lock').hidden)closeTop();sync();return}
+ guard=false;
+ if(exitArmed){ignore=true;history.back();return}
+ exitArmed=true;setTimeout(()=>exitArmed=false,2000);toast('আবার চাপলে অ্যাপ থেকে বের হবে');
+ history.pushState({g:1},'');guard=true});
 function sync(){const n=nested();
  if(n&&!pushed){history.pushState({k:1},'');pushed=true}
  else if(!n&&pushed){pushed=false;ignore=true;history.back()}}
