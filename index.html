@@ -116,6 +116,7 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 .brand{display:flex;align-items:center;gap:10px}.brand h1{margin:0}.logo{flex:none}#lock .logo,#login .logo{margin:0 auto 8px;display:block}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#10231f;color:#fff;padding:10px 18px;border-radius:24px;z-index:30;box-shadow:0 4px 14px #0006}#toast[hidden]{display:none}
 #pin,#oldpin,#newpin{-webkit-text-security:disc}
+#bkkey{-webkit-text-security:disc}
 </style>
 <main id="lock">
 <svg class="logo" viewBox="0 0 64 64" width="84" height="84" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f2f2a"/><rect x="14" y="12" width="36" height="40" rx="4" fill="#c8f25b"/><rect x="14" y="12" width="7" height="40" rx="3" fill="#8fb82e"/><g fill="none" stroke="#0f2f2a" stroke-width="2.6" stroke-linecap="round"><path d="M27 18h18"/><ellipse cx="36" cy="25" rx="6.5" ry="4.5"/><ellipse cx="36" cy="33" rx="8" ry="5.5"/><path d="M27 43h18M27 47h18"/></g></svg><h2 id="pt"></h2>
@@ -147,6 +148,7 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 <details id="set"><summary class="btn">⚙️ সেটিংস</summary>
 <h2>ডাউনলোড</h2><div class="row"><button id="allcsv" class="grow">📊 সব হিসাব (Excel)</button></div>
 <h2>PIN পরিবর্তন</h2><div class="row"><input id="oldpin" type="text" name="oldpin-x" autocomplete="off" data-lpignore="true" data-1p-ignore="true" inputmode="numeric" maxlength="4" placeholder="পুরনো PIN"><input id="newpin" type="text" name="newpin-x" autocomplete="off" data-lpignore="true" data-1p-ignore="true" inputmode="numeric" maxlength="4" placeholder="নতুন PIN"></div><div class="row"><button id="pinsave" class="main grow">PIN বদলান</button></div>
+<div id="bkbox" hidden><h2>Google Sheet ব্যাকআপ</h2><div class="row"><input id="bkurl" type="text" autocomplete="off" data-lpignore="true" placeholder="Web app লিংক (https://script.google.com/…)"></div><div class="row"><input id="bkkey" type="text" name="bk-x" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="গোপন কোড"></div><div class="row"><button id="bksave" class="main grow">সেভ ও চালু</button><button id="bknow" class="grow">এখনই ব্যাকআপ</button></div><p id="bkmsg" role="status"></p></div>
 <div id="paybox" hidden><h2>পেমেন্ট নম্বর</h2><div class="row"><input id="pn" type="tel" placeholder="পার্সোনাল নম্বর"></div><div class="row"><input id="an" type="tel" placeholder="এজেন্ট নম্বর"></div><div class="row"><button id="paysave" class="main grow">নম্বর সেভ করুন</button></div></div>
 <div id="pwbox" hidden><h2>পাসওয়ার্ড পরিবর্তন</h2><div class="row"><input id="oldpw" type="password" placeholder="পুরনো পাসওয়ার্ড"></div><div class="row"><input id="newpw" type="password" placeholder="নতুন পাসওয়ার্ড (৬+ অক্ষর)"></div><div class="row"><button id="pwsave" class="main grow">পাসওয়ার্ড বদলান</button></div></div>
 <p id="setmsg" role="status"></p></details>
@@ -251,6 +253,16 @@ async function addPhoto(file){
  let max=900,v;do{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);v=c.toDataURL('image/jpeg',.6);max*=.8}while(v.length>150000&&max>200);
  const id=crypto.randomUUID();await photo.put(id,v);return id}
 function showPhoto(v){const o=document.createElement('div'),i=new Image();o.className='shot';i.src=v;i.alt='ছবি';o.append(i);o.onclick=()=>o.remove();document.body.append(o)}
+let backupCfg=null,bTimer=null,lastBk='';
+function backupPayload(){const L=Object.values(people).sort((a,b)=>bal(b)-bal(a));
+ return {secret:backupCfg.key,shop:SHOP,at:fdt(Date.now()),customers:L.map(p=>({name:p.name,phone:p.phone,balance:bal(p),last:p.tx.length?fdt(p.tx[p.tx.length-1].d):'',tx:withBal(p).map(t=>[fdt(t.d),t.a>0?'বাকি':'জমা',Math.abs(t.a),t.n||'',t.b])}))}}
+async function runBackup(manual){if(!backupCfg||!backupCfg.url)return;
+ const pl=backupPayload(),h=JSON.stringify(pl.customers);if(!manual&&h===lastBk)return;
+ $('bkmsg').textContent='ব্যাকআপ হচ্ছে…';
+ try{const r=await fetch(backupCfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(pl)}),j=await r.json();
+  if(j.ok){lastBk=h;$('bkmsg').textContent='✔ শেষ ব্যাকআপ: '+fdt(Date.now())+' ('+j.customers.toLocaleString('bn-BD')+' জন)'}else $('bkmsg').textContent='ব্যাকআপ হয়নি: '+(j.error||'')}
+ catch(e){$('bkmsg').textContent='ব্যাকআপ হয়নি। লিংক ও ইন্টারনেট দেখুন।'}}
+function queueBackup(){if(!backupCfg||!backupCfg.url)return;clearTimeout(bTimer);bTimer=setTimeout(()=>runBackup(false),8000)}
 let reqList=[],reqUpdate=async()=>{};
 function drawReqs(){const box=$('reqs'),mk=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
  box.hidden=!reqList.length;
@@ -388,6 +400,14 @@ else{
   if(stop)stop();if(stop2)stop2();reqList=[];drawReqs();
   if(!u){view(false);$('msg').textContent='লগইন করুন।';return}
   view(true);
+  $('bkbox').hidden=false;
+  const bkDoc=fs.collection('shops').doc(u.uid).collection('private').doc('backup');
+  bkDoc.get().then(r=>{backupCfg=r.exists?r.data():null;if(backupCfg){$('bkurl').value=backupCfg.url||'';$('bkkey').value=backupCfg.key||'';queueBackup()}}).catch(()=>{});
+  $('bksave').onclick=async()=>{const url=$('bkurl').value.trim(),key=$('bkkey').value.trim();
+   if(!url){try{await bkDoc.delete();backupCfg=null;$('bkmsg').textContent='ব্যাকআপ বন্ধ করা হয়েছে।'}catch(e){$('bkmsg').textContent='সেভ হয়নি।'}return}
+   if(!url.startsWith('https://script.google.com/')||!key){$('bkmsg').textContent='সঠিক Web app লিংক ও গোপন কোড দিন।';return}
+   try{await bkDoc.set({url,key});backupCfg={url,key};lastBk='';$('bkmsg').textContent='সেভ হয়েছে। ব্যাকআপ পাঠানো হচ্ছে…';runBackup(true)}catch(e){$('bkmsg').textContent='সেভ হয়নি।'}};
+  $('bknow').onclick=()=>backupCfg?runBackup(true):$('bkmsg').textContent='আগে লিংক ও কোড সেভ করুন।';
   $('paybox').hidden=false;
   fs.collection('shops').doc(u.uid).get().then(r=>{const c=r.data()||{};$('pn').value=c.personal||'01754706913';$('an').value=c.agent||'01705311391'}).catch(()=>{});
   $('paysave').onclick=()=>{const f=v=>v.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,''),a=f($('pn').value),b=f($('an').value);
@@ -404,7 +424,7 @@ else{
   let first=true;
   stop=base.onSnapshot({includeMetadataChanges:true},async q=>{
    if(q.metadata.fromCache&&first)return;
-   people={};q.docs.forEach(d=>people[d.id]=d.data());
+   people={};q.docs.forEach(d=>people[d.id]=d.data());queueBackup();
    if(!first){draw();return}
    first=false;go('অনলাইনে সেভ হচ্ছে।');
    for(const p of Object.values(people))if(p.sid&&p.pic)share(p.sid).set({pic:p.pic},{merge:true}).catch(()=>{});
