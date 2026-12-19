@@ -357,7 +357,7 @@ function go(text){ready=true;$('add').disabled=false;$('msg').textContent=text;d
 function local(){col=null;try{people=JSON.parse(localStorage.getItem('khata'))||{}}catch(e){}go('হিসাব শুধু এই ফোনের ব্রাউজারে সেভ হবে।')}
 let saved=null;
 try{saved=localStorage.getItem('pin')}catch(e){}
-function lock(){$('app').hidden=true;$('lock').hidden=false;$('pin').value='';$('pm').textContent='';$('pt').textContent=saved?'পিন দিন':'নতুন ৪ সংখ্যার পিন দিন'}
+function lock(){$('app').hidden=true;$('lock').hidden=false;$('pin').value='';$('pm').textContent='';setTimeout(()=>$('pin').focus(),150);$('pt').textContent=saved?'পিন দিন':'নতুন ৪ সংখ্যার পিন দিন'}
 $('go').onclick=()=>{
  const v=$('pin').value.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
  if(!/^\d{4}$/.test(v)){$('pm').textContent='৪টি সংখ্যা লিখুন।';return}
@@ -526,4 +526,6 @@ function sync(){const n=nested();
  else if(!n&&pushed){pushed=false;ignore=true;history.back()}}
 setInterval(sync,250);
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+$('lock').addEventListener('pointerdown',()=>$('pin').focus());
+$('pin').addEventListener('input',()=>{const v=$('pin').value.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));if(saved&&/^\d{4}$/.test(v))$('go').click()});
 </script>
