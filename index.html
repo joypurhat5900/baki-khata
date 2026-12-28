@@ -117,6 +117,11 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#10231f;color:#fff;padding:10px 18px;border-radius:24px;z-index:30;box-shadow:0 4px 14px #0006}#toast[hidden]{display:none}
 #pin,#oldpin,#newpin{-webkit-text-security:disc}
 #bkkey{-webkit-text-security:disc}
+#cashpage{display:none}#app.c #cashpage{display:block}#app.c #home,#app.c #one,#app.c #set,#app.c #login,#app.c #addpage{display:none!important}
+#dock button{font-size:.8rem}
+.cbg{background:var(--card);border:2px solid var(--top);border-radius:18px 6px;padding:8px 10px;margin:10px 0}.cbg h3{margin:0 0 4px}
+.cbrow{display:flex;align-items:center;gap:8px;margin:6px 0}.cbrow label{flex:1}.cbrow input{width:140px;text-align:right}.cbrow .ro{width:140px;text-align:right;font-weight:600}
+.cbtot{background:var(--top);color:#fff;border-radius:20px 6px;padding:12px;text-align:center;margin:10px 0}.cbtot b{display:block;font-size:2rem;color:var(--hi)}.cbtot .pl{font-size:1.2rem;font-weight:600}
 </style>
 <main id="lock">
 <svg class="logo" viewBox="0 0 64 64" width="84" height="84" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f2f2a"/><rect x="14" y="12" width="36" height="40" rx="4" fill="#c8f25b"/><rect x="14" y="12" width="7" height="40" rx="3" fill="#8fb82e"/><g fill="none" stroke="#0f2f2a" stroke-width="2.6" stroke-linecap="round"><path d="M27 18h18"/><ellipse cx="36" cy="25" rx="6.5" ry="4.5"/><ellipse cx="36" cy="33" rx="8" ry="5.5"/><path d="M27 43h18M27 47h18"/></g></svg><h2 id="pt"></h2>
@@ -133,6 +138,7 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 <p id="count"></p><ul id="list"></ul>
 </section>
 <section id="addpage"><h2>নতুন ক্রেতা</h2><div class="row"><button id="pick" class="grow">📇 ফোনবুক থেকে নিন</button></div><div class="row"><input id="name" placeholder="ক্রেতার নাম *"></div><div class="row"><input id="phone" type="tel" placeholder="মোবাইল নম্বর *"></div><div class="row"><label>📷 ক্রেতার ছবি (ঐচ্ছিক)<input id="cpic" type="file" accept="image/*"></label></div><p id="am" role="status"></p><div class="row"><button id="add" class="main grow" disabled>যোগ করুন</button></div></section>
+<section id="cashpage"><h2>💰 ক্যাশ মিলাও</h2><div id="cbbody"></div></section>
 <section id="one" hidden>
 <div class="row"><button id="back" aria-label="ফিরে যান">←</button><img id="face" alt="ক্রেতার ছবি" hidden><h2 id="who" class="grow"></h2><button id="ce">✏️ এডিট</button></div>
 <div class="row"><a id="share" class="btn main grow" target="_blank" rel="noopener" hidden>🔗 লিংক পাঠান</a><button id="stmt" class="main grow">📄 স্টেটমেন্ট</button></div>
@@ -155,7 +161,7 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 <p id="msg" role="status">খাতা খোলা হচ্ছে…</p>
 <div id="edit" hidden><div><h2>হিস্ট্রি এডিট</h2><div class="row"><select id="et" class="btn grow"><option value="1">দিলাম (বাকি)</option><option value="-1">পেলাম (জমা)</option></select></div><div class="row"><input id="ea" inputmode="decimal" aria-label="টাকা"></div><div class="row"><input id="en" placeholder="বিবরণ"></div><div class="row"><label>📷 নতুন ছবি<input id="ep" type="file" accept="image/*"></label></div><div class="row"><input id="ed" type="date" aria-label="তারিখ"></div><p id="em" role="status"></p><div class="row"><button id="es" class="main grow">সেভ</button><button id="ex" class="due">মুছুন</button><button id="ec">বাতিল</button></div></div></div>
 <div id="cust" class="sheet" hidden><div><h2>গ্রাহক এডিট</h2><div class="row"><button id="pick2" class="grow">📇 ফোনবুক থেকে নিন</button></div><div class="row"><input id="cn" placeholder="নাম"></div><div class="row"><input id="cp" type="tel" placeholder="মোবাইল"></div><div class="row"><label>📷 ছবি বদলান<input id="cph" type="file" accept="image/*"></label></div><p id="cm" role="status"></p><div class="row"><button id="cs" class="main grow">সেভ</button><button id="cc">বাতিল</button></div><div class="row"><button id="del" class="due grow">গ্রাহক মুছুন</button></div></div></div>
-<nav id="dock"><button id="homebtn">🏠 হোম</button><button id="new">＋ ক্রেতা</button><button id="gear">⚙️ সেটিংস</button><button id="out" hidden>🚪 লগআউট</button></nav>
+<nav id="dock"><button id="homebtn">🏠 হোম</button><button id="new">＋ ক্রেতা</button><button id="cashbtn">💰 ক্যাশ</button><button id="gear">⚙️ সেটিংস</button><button id="out" hidden>🚪 লগআউট</button></nav>
 </main>
 <div id="pr"></div>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
@@ -253,11 +259,52 @@ async function addPhoto(file){
  let max=900,v;do{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);v=c.toDataURL('image/jpeg',.6);max*=.8}while(v.length>150000&&max>200);
  const id=crypto.randomUUID();await photo.put(id,v);return id}
 function showPhoto(v){const o=document.createElement('div'),i=new Image();o.className='shot';i.src=v;i.alt='ছবি';o.append(i);o.onclick=()=>o.remove();document.body.append(o)}
+const CB=[['বিকাশ','এজেন্ট','bk_a'],['বিকাশ','পার্সোনাল','bk_p'],['বিকাশ','মার্চেন্ট','bk_m'],['নগদ','এজেন্ট','ng_a'],['নগদ','পার্সোনাল','ng_p'],['রকেট','এজেন্ট','rk_a'],['রকেট','পার্সোনাল','rk_p'],['রকেট','মার্চেন্ট','rk_m'],['উপায়','এজেন্ট','up_a'],['উপায়','পার্সোনাল','up_p'],['ট্যাপ','এজেন্ট','tp_a'],['ট্যাপ','পার্সোনাল','tp_p'],['মোবাইল রিচার্জ ব্যালেন্স','গ্রামীণ','gp'],['মোবাইল রিচার্জ ব্যালেন্স','বাংলালিংক','bl'],['মোবাইল রিচার্জ ব্যালেন্স','রবি','rb'],['মোবাইল রিচার্জ ব্যালেন্স','সার্কেল','ct'],['মোবাইল কার্ড ও ক্যাশ','মোবাইল কার্ড (স্টক)','card'],['মোবাইল কার্ড ও ক্যাশ','হাতে নগদ ক্যাশ','cash']];
+let cashbook={},cashStore={set:async(id,d)=>{cashbook[id]=d;localStorage.setItem('cashbook',JSON.stringify(cashbook))},del:async id=>{delete cashbook[id];localStorage.setItem('cashbook',JSON.stringify(cashbook))}};
+try{cashbook=JSON.parse(localStorage.getItem('cashbook'))||{}}catch(e){}
+const n2=v=>Number(String(v).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/,/g,'').trim())||0;
+const r2=x=>Math.round(x*100)/100;
+const plText=v=>v==null?'তুলনার জন্য আগের এন্ট্রি নেই':(v>=0?'লাভ ':'ক্ষতি ')+tk(Math.abs(v));
+function cbRows(){const ds=Object.keys(cashbook).sort();let prev=null;return ds.map(d=>{const e=cashbook[d],pl=prev?r2(e.total-prev.total-(e.invest||0)):null;prev=e;return {...e,date:d,pl}})}
+function dueAdv(){const L=Object.values(people);return [r2(L.reduce((a,p)=>a+Math.max(0,bal(p)),0)),r2(L.reduce((a,p)=>a+Math.max(0,-bal(p)),0))]}
+function cbCalc(){const [due,adv]=dueAdv();let sum=0;const items={};CB.forEach(([,,k])=>{const v=n2($('cb_'+k).value);items[k]=v;sum+=v});
+ const date=$('cbdate').value,net=r2(due-adv),total=r2(sum+net),invest=n2($('cbinv').value);
+ const prev=Object.keys(cashbook).filter(d=>d<date).sort().pop(),pl=prev?r2(total-cashbook[prev].total-invest):null;
+ return {date,items,due,adv,net,invest,total,pl,prev,sum}}
+function cbPaint(){if(!$('cbdate'))return;const c=cbCalc();
+ $('cbdue').textContent=tk(c.due);$('cbadv').textContent=tk(c.adv);$('cbnet').textContent=tk(c.net);
+ $('cbtotal').textContent=tk(c.total);const pl=$('cbpl');pl.textContent=plText(c.pl)+(c.prev?' (আগের এন্ট্রি: '+new Date(c.prev+'T12:00').toLocaleDateString('bn-BD',{dateStyle:'medium'})+')':'');pl.style.color=c.pl==null?'':c.pl>=0?'#c8f25b':'#ff9b8e'}
+function cbLoad(){const e=cashbook[$('cbdate').value];CB.forEach(([,,k])=>$('cb_'+k).value=e&&e.items[k]?e.items[k]:'');$('cbinv').value=e&&e.invest?e.invest:'';$('cbnote').value=e?e.note||'':'';$('cbdel').hidden=!e;$('cbmsg').textContent=e?'এই তারিখের সেভ করা হিসাব দেখানো হচ্ছে।':'';cbPaint()}
+function cbHist(){const L=cbRows().reverse(),ul=$('cbhist');ul.replaceChildren(...L.map(e=>{const li=row(new Date(e.date+'T12:00').toLocaleDateString('bn-BD',{dateStyle:'medium'}),'মোট সম্পদ '+tk(e.total),e.pl==null?'—':plText(e.pl),e.pl==null?'':e.pl>=0?'paid':'due');li.onclick=()=>{$('cbdate').value=e.date;cbLoad();scrollTo(0,0)};return li}));
+ const tot=L.reduce((a,e)=>a+(e.pl||0),0);$('cbsum').textContent=L.length>1?'সব দিনের মোট: '+plText(r2(tot)):''}
+function buildCash(){const b=$('cbbody');if(b.children.length)return;
+ const mk=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+ const top=mk('div','','row'),d=mk('input');d.id='cbdate';d.type='date';d.value=today();top.append(d);b.append(top);
+ let g=null,gn='';CB.forEach(([grp,lab,k])=>{if(grp!==gn){gn=grp;g=mk('div','','cbg');g.append(mk('h3',grp));b.append(g)}
+  const r=mk('div','','cbrow'),l=mk('label',lab),i=mk('input');l.htmlFor=i.id='cb_'+k;i.inputMode='decimal';i.placeholder='৳ ০';i.autocomplete='off';i.oninput=cbPaint;r.append(l,i);g.append(r)});
+ const gb=mk('div','','cbg');gb.append(mk('h3','বাকির হিসাব (নিজে থেকে)'));
+ for(const [lab,id] of [['মোট বাকি','cbdue'],['মোট অগ্রিম','cbadv'],['অগ্রিম সমন্বয়ের পর বাকি','cbnet']]){const r=mk('div','','cbrow'),s=mk('span','','ro');s.id=id;r.append(mk('label',lab),s);gb.append(r)}
+ b.append(gb);
+ const go=mk('div','','cbg');go.append(mk('h3','অন্যান্য'));const r1=mk('div','','cbrow'),inv=mk('input');inv.id='cbinv';inv.inputMode='decimal';inv.placeholder='৳ ০';inv.oninput=cbPaint;const l1=mk('label','মালিকের বিনিয়োগ (+) / উত্তোলন (−)');l1.htmlFor='cbinv';r1.append(l1,inv);
+ const nt=mk('input');nt.id='cbnote';nt.placeholder='নোট (ঐচ্ছিক)';nt.style.width='100%';go.append(r1,nt);b.append(go);
+ const tot=mk('div','','cbtot');tot.append(mk('div','মোট সম্পদ (ওয়ালেট + রিচার্জ + কার্ড + ক্যাশ + নেট বাকি)'),mk('b','','')) ;tot.children[1].id='cbtotal';const pl=mk('div','','pl');pl.id='cbpl';tot.append(pl);b.append(tot);
+ const act=mk('div','','row'),sv=mk('button','সেভ করুন','main grow'),dl=mk('button','মুছুন','due');sv.id='cbsave';dl.id='cbdel';dl.hidden=true;act.append(sv,dl);b.append(act);
+ const m=mk('p');m.id='cbmsg';m.setAttribute('role','status');b.append(m,mk('h3','তারিখ অনুযায়ী লাভ / ক্ষতি'),mk('p','','')) ;b.lastChild.id='cbsum';const u=mk('ul');u.id='cbhist';b.append(u);
+ d.onchange=cbLoad;
+ sv.onclick=async()=>{const c=cbCalc();if(!c.date){m.textContent='তারিখ দিন।';return}
+  const doc={date:c.date,items:c.items,due:c.due,adv:c.adv,invest:c.invest,note:$('cbnote').value.trim(),total:c.total,at:Date.now()};
+  sv.disabled=true;try{await cashStore.set(c.date,doc);cashbook[c.date]=doc;m.textContent='✔ সেভ হয়েছে।';$('cbdel').hidden=false;cbHist();cbPaint();queueBackup()}catch(e){m.textContent='সেভ হয়নি। ইন্টারনেট দেখুন।'}sv.disabled=false};
+ let sure=false;dl.onclick=async()=>{if(!sure){sure=true;dl.textContent='নিশ্চিত? আবার চাপুন';return}sure=false;dl.textContent='মুছুন';const dt=$('cbdate').value;try{await cashStore.del(dt);delete cashbook[dt];cbLoad();cbHist();queueBackup()}catch(e){m.textContent='মোছা যায়নি।'}};
+ cbLoad();cbHist()}
+function showCash(){buildCash();cbLoad();cbHist()}
+function drawCashIfOpen(){if($('cbbody')&&$('cbbody').children.length){cbPaint();cbHist()}}
 let backupCfg=null,bTimer=null,lastBk='';
+function cashSheet(){const head=['তারিখ',...CB.map(([g,l])=>g+' '+l),'মোট বাকি','মোট অগ্রিম','সমন্বয়ের পর বাকি','বিনিয়োগ/উত্তোলন','মোট সম্পদ','লাভ/ক্ষতি','নোট'];
+ return {head,rows:cbRows().map(e=>[e.date,...CB.map(([,,k])=>e.items[k]||0),e.due,e.adv,r2(e.due-e.adv),e.invest||0,e.total,e.pl==null?'':e.pl,e.note||''])}}
 function backupPayload(){const L=Object.values(people).sort((a,b)=>bal(b)-bal(a));
- return {secret:backupCfg.key,shop:SHOP,at:fdt(Date.now()),customers:L.map(p=>({name:p.name,phone:p.phone,balance:bal(p),last:p.tx.length?fdt(p.tx[p.tx.length-1].d):'',tx:withBal(p).map(t=>[fdt(t.d),t.a>0?'বাকি':'জমা',Math.abs(t.a),t.n||'',t.b])}))}}
+ return {secret:backupCfg.key,shop:SHOP,at:fdt(Date.now()),cash:cashSheet(),customers:L.map(p=>({name:p.name,phone:p.phone,balance:bal(p),last:p.tx.length?fdt(p.tx[p.tx.length-1].d):'',tx:withBal(p).map(t=>[fdt(t.d),t.a>0?'বাকি':'জমা',Math.abs(t.a),t.n||'',t.b])}))}}
 async function runBackup(manual){if(!backupCfg||!backupCfg.url)return;
- const pl=backupPayload(),h=JSON.stringify(pl.customers);if(!manual&&h===lastBk)return;
+ const pl=backupPayload(),h=JSON.stringify([pl.customers,pl.cash]);if(!manual&&h===lastBk)return;
  $('bkmsg').textContent='ব্যাকআপ হচ্ছে…';
  try{const r=await fetch(backupCfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(pl)}),j=await r.json();
   if(j.ok){lastBk=h;$('bkmsg').textContent='✔ শেষ ব্যাকআপ: '+fdt(Date.now())+' ('+j.customers.toLocaleString('bn-BD')+' জন)'}else $('bkmsg').textContent='ব্যাকআপ হয়নি: '+(j.error||'')}
@@ -314,6 +361,7 @@ function row(left,sub,right,cls){const li=document.createElement('li'),a=documen
 const today=()=>new Date().toLocaleDateString('en-CA');
 function draw(){
  if(!ready)return;
+ if(typeof drawCashIfOpen==='function')drawCashIfOpen();
  const all=Object.values(people);
  $('total').textContent=tk(all.reduce((s,p)=>s+Math.max(0,bal(p)),0));$('owe').textContent=tk(all.reduce((s,p)=>s+Math.max(0,-bal(p)),0));$('count').textContent='ক্রেতা '+all.length.toLocaleString('bn-BD')+' জন';
  const q=$('find').value.trim().toLowerCase();
@@ -388,7 +436,7 @@ if(saved&&fresh()){$('lock').hidden=true;$('app').hidden=false}else lock();
 if(!FB.apiKey)local();
 else if(!window.firebase)$('msg').textContent='ইন্টারনেট সংযোগ দেখে পেজটি আবার খুলুন।';
 else{
- const auth=firebase.auth(),fs=firebase.firestore();let stop=null,stop2=null;
+ const auth=firebase.auth(),fs=firebase.firestore();let stop=null,stop2=null,stop3=null;
  const view=on=>{$('login').hidden=on;$('home').hidden=!on;$('one').hidden=true;$('out').hidden=!on};
  const creds=()=>[$('email').value.trim(),$('pass').value];
  const fail=e=>$('msg').textContent='হয়নি। ইমেইল ও পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) দেখুন। '+(e.code||'');
@@ -397,7 +445,7 @@ else{
  $('forgot').onclick=()=>auth.sendPasswordResetEmail(creds()[0]).then(()=>$('msg').textContent='ইমেইল দেখুন।').catch(fail);
  $('out').onclick=()=>auth.signOut().then(()=>location.reload());
  auth.onAuthStateChanged(u=>{
-  if(stop)stop();if(stop2)stop2();reqList=[];drawReqs();
+  if(stop)stop();if(stop2)stop2();if(stop3)stop3();cashbook={};reqList=[];drawReqs();
   if(!u){view(false);$('msg').textContent='লগইন করুন।';return}
   view(true);
   $('bkbox').hidden=false;
@@ -415,6 +463,9 @@ else{
    fs.collection('shops').doc(u.uid).set({personal:a,agent:b}).then(()=>$('setmsg').textContent='পেমেন্ট নম্বর সেভ হয়েছে।').catch(()=>$('setmsg').textContent='সেভ হয়নি।')};
   reqUpdate=(id,st)=>fs.collection('requests').doc(id).update({status:st});
   stop2=fs.collection('requests').where('owner','==',u.uid).where('status','==','pending').onSnapshot(q=>{reqList=q.docs.map(d=>({id:d.id,...d.data()}));drawReqs()},()=>{});
+  const cbCol=fs.collection('shops').doc(u.uid).collection('cashbook');
+  cashStore={set:(id,d)=>cbCol.doc(id).set(d),del:id=>cbCol.doc(id).delete()};
+  stop3=cbCol.onSnapshot(q=>{cashbook={};q.docs.forEach(d=>cashbook[d.id]=d.data());drawCashIfOpen();queueBackup()},()=>{});
   const pics=fs.collection('photos');
   photo={put:(id,data)=>pics.doc(id).set({owner:u.uid,data}),get:async id=>(await pics.doc(id).get()).data()?.data,del:id=>pics.doc(id).delete()};
   const base=fs.collection('shops/'+u.uid+'/customers'),share=id=>fs.collection('shares').doc(id);
@@ -459,7 +510,7 @@ const change=async remove=>{const p=people[editing.id],i=p?p.tx.findIndex(t=>t.d
  if(await save(editing.id,{...p,tx})){$('edit').hidden=true;if(remove||newPic)drop(oldPic)}else{drop(newPic);$('em').textContent='সেভ হয়নি।'}};
 $('es').onclick=()=>change(false);$('ex').onclick=()=>{if($('ex').textContent!='নিশ্চিত?'){$('ex').textContent='নিশ্চিত?';return}$('ex').textContent='মুছুন';change(true)};
 $('ec').onclick=()=>{$('edit').hidden=true;$('ex').textContent='মুছুন'};
-const tab=s=>{$('app').classList.remove('a');$('app').classList.toggle('s',s);$('set').open=s;scrollTo(0,0)};
+const tab=s=>{$('app').classList.remove('a','c');$('app').classList.toggle('s',s);$('set').open=s;scrollTo(0,0)};
 $('gear').onclick=()=>tab(true);$('homebtn').onclick=()=>{tab(false);open(null)};
 $('new').onclick=()=>{tab(false);open(null);$('app').classList.add('a')};
 let sure=false;
@@ -509,12 +560,13 @@ function downloadXLSX(){
  if(!window.XLSX){$('msg').textContent='Excel তৈরির টুল লোড হয়নি। ইন্টারনেট দেখে পেজ Refresh করুন।';return}
  const L=Object.values(people).sort((x,y)=>bal(y)-bal(x));
  if(!L.length){$('msg').textContent='এখনো কোনো ক্রেতা নেই।';return}
- const wb=XLSX.utils.book_new(),used=new Set(['সব হিসাব']);
+ const wb=XLSX.utils.book_new(),used=new Set(['সব হিসাব','ক্যাশ মিলাও']);
  const add=(name,rows,widths)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=widths.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,name)};
  const sum=[[SHOP],[SHOP_ADDR],['তৈরির সময়: '+fdt(Date.now())],[],['ক্রম','গ্রাহক','মোবাইল','শেষ লেনদেন','ব্যালেন্স (+ বাকি / − অগ্রিম)']];
  L.forEach((p,i)=>sum.push([i+1,p.name,p.phone,p.tx.length?fdt(p.tx[p.tx.length-1].d):'',bal(p)]));
  sum.push([],['','','','মোট পাওনা',L.reduce((a,p)=>a+Math.max(0,bal(p)),0)],['','','','মোট অগ্রিম',L.reduce((a,p)=>a+Math.max(0,-bal(p)),0)]);
  add('সব হিসাব',sum,[6,28,16,24,26]);
+ {const c=cashSheet();if(c.rows.length)add('ক্যাশ মিলাও',[[SHOP],[],c.head,...c.rows],[12,...c.head.slice(1).map(()=>14)])}
  L.forEach(p=>{let nm=p.name.replace(/[\[\]:*?\/\\]/g,'').trim().slice(0,28)||'গ্রাহক',k=nm,i=2;while(used.has(k.toLowerCase()))k=nm.slice(0,26)+' '+i++;used.add(k.toLowerCase());
   const rows=[[SHOP],['গ্রাহক: '+p.name],['মোবাইল: '+p.phone],['তৈরির সময়: '+fdt(Date.now())],[],['ক্রম','তারিখ ও সময়','ধরন','বিবরণ','বাকি','জমা','ব্যালেন্স']];
   withBal(p).forEach((t,j)=>rows.push([j+1,fdt(t.d),t.a>0?'বাকি':'জমা',t.n||'',t.a>0?t.a:'',t.a<0?-t.a:'',t.b]));
@@ -527,10 +579,10 @@ $('allpdf').onclick=()=>{if(!Object.keys(people).length){$('msg').textContent='�
 $('allcsv').onclick=downloadXLSX;
 const overlays=()=>[...document.querySelectorAll('.sheet:not([hidden]),#edit:not([hidden]),.shot')];
 let pushed=false,ignore=false;
-const nested=()=>overlays().length>0||$('app').classList.contains('s')||$('app').classList.contains('a')||cur!==null;
+const nested=()=>overlays().length>0||$('app').classList.contains('s')||$('app').classList.contains('a')||$('app').classList.contains('c')||cur!==null;
 function closeTop(){const l=overlays();
  if(l.length){const e=l[l.length-1];if(e.id==='edit'||e.id==='cust')e.hidden=true;else e.remove();return}
- if($('app').classList.contains('s')||$('app').classList.contains('a')){tab(false);return}
+ if($('app').classList.contains('s')||$('app').classList.contains('a')||$('app').classList.contains('c')){tab(false);return}
  if(cur!==null)open(null)}
 let guard=false,exitArmed=false;
 const toast=t=>{let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,2000)};
@@ -549,4 +601,5 @@ setInterval(sync,250);
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 $('lock').addEventListener('pointerdown',()=>$('pin').focus());
 $('pin').addEventListener('input',()=>{const v=$('pin').value.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));if(saved&&/^\d{4}$/.test(v))$('go').click()});
+$('cashbtn').onclick=()=>{tab(false);open(null);$('app').classList.add('c');showCash()};
 </script>
