@@ -188,6 +188,8 @@ if(location.hash.startsWith('#c=')){
  const tk=n=>'৳'+n.toLocaleString('bn-BD'),m=document.createElement('main');
  const bals=d=>{let run=d.bal;const out=[];for(let i=d.tx.length-1;i>=0;i--){const t=d.tx[i],b=typeof t.b==='number'?t.b:run;out.unshift({...t,b});run=Math.round((b-t.a)*100)/100}return out};
  let cfg={personal:'01754706913',agent:'01705311391'},cfgLoaded=false;
+ const MK={'বিকাশ':'bk','নগদ':'ng','রকেট':'rk','উপায়':'up','ট্যাপ':'tp'},KK={personal:'p',agent:'a',merchant:'m'};
+ const numFor=(m,k)=>cfg.nums?(cfg.nums[MK[m]+'_'+KK[k]]||''):(k=='personal'?cfg.personal:k=='agent'?cfg.agent:''),METHODS=['বিকাশ','নগদ','রকেট','উপায়','ট্যাপ'],avail=m=>['personal','agent','merchant'].filter(k=>numFor(m,k));
  m.textContent='হিসাব আনা হচ্ছে…';document.querySelectorAll('main').forEach(x=>x.remove());document.body.append(m);
  const bad=()=>m.textContent='হিসাব পাওয়া যায়নি। ইন্টারনেট দেখুন বা দোকানদারকে জানান।';
  try{firebase.firestore().collection('shares').doc(location.hash.slice(3)).onSnapshot(x=>{
@@ -215,15 +217,18 @@ if(location.hash.startsWith('#c=')){
    let kind='personal',method='বিকাশ',no='';
    const due=el('div','','paydue');due.append(el('small','পরিশোধযোগ্য বাকি'),el('b',tk(d.bal)));
    const amt=document.createElement('input');amt.inputMode='decimal';amt.value=d.bal;amt.setAttribute('aria-label','কত টাকা পরিশোধ করবেন');
-   const kb=[['personal','👤 পার্সোনাল','+১.৫% চার্জ'],['agent','🏪 এজেন্ট','ক্যাশ আউট']].map(([k,t,sm])=>{const b=el('button',t,'kcard');b.append(el('small',sm));b.onclick=()=>{kind=k;upd()};b.dataset.k=k;return b});
-   const cb=['বিকাশ','নগদ','রকেট','উপায়','ট্যাপ'].map(t=>{const b=el('button',t,'chip');b.onclick=()=>{method=t;upd()};return b});
+   const kb=[['personal','👤 পার্সোনাল','+১.৫% চার্জ'],['agent','🏪 এজেন্ট','ক্যাশ আউট'],['merchant','🏬 মার্চেন্ট','পেমেন্ট']].map(([k,t,sm])=>{const b=el('button',t,'kcard');b.append(el('small',sm));b.onclick=()=>{kind=k;upd()};b.dataset.k=k;return b});
+   const cb=METHODS.map(t=>{const b=el('button',t,'chip');b.onclick=()=>{method=t;upd()};return b});
    const box=el('div','','numbox'),l1=el('div',''),l2=el('b',''),l3=el('div','','big'),copy=el('button','📋 নম্বর কপি');
    box.append(l1,l2,l3);
    const trx=document.createElement('input'),msg=el('p',''),send=el('button','অনুরোধ পাঠান','main grow');
    trx.placeholder='TrxID (লেনদেন আইডি)';trx.maxLength=40;send.style.fontSize='1.2rem';send.style.padding='14px';
-   function upd(){const a=Number(bn(amt.value))||0,pr=kind=='personal',tot=pr?Math.ceil(a*1.015):a;no=pr?cfg.personal:cfg.agent;
-    kb.forEach(b=>b.classList.toggle('on',b.dataset.k==kind));cb.forEach(b=>b.classList.toggle('on',b.textContent==method));
-    l1.textContent=method+(pr?' Send Money':' ক্যাশ আউট')+' করুন এই নম্বরে';l2.textContent=no;
+   function upd(){const ms=METHODS.filter(m=>avail(m).length);
+    if(!ms.length){l1.textContent='পেমেন্ট নম্বর দেওয়া নেই';l2.textContent='';l3.textContent='দোকানদারের সাথে যোগাযোগ করুন';cb.forEach(b=>b.hidden=true);kb.forEach(b=>b.hidden=true);return}
+    if(!ms.includes(method))method=ms[0];const ks=avail(method);if(!ks.includes(kind))kind=ks[0];
+    const a=Number(bn(amt.value))||0,pr=kind=='personal',tot=pr?Math.ceil(a*1.015):a;no=numFor(method,kind);
+    kb.forEach(b=>{b.hidden=!ks.includes(b.dataset.k);b.classList.toggle('on',b.dataset.k==kind)});cb.forEach(b=>{b.hidden=!ms.includes(b.textContent);b.classList.toggle('on',b.textContent==method)});
+    l1.textContent=method+' '+(kind=='personal'?'Send Money':kind=='agent'?'ক্যাশ আউট':'পেমেন্ট (মার্চেন্ট)')+' করুন এই নম্বরে';l2.textContent=no;
     l3.textContent='পাঠাতে হবে '+tk(tot)+(pr?' (চার্জসহ)':'')}
    amt.oninput=upd;upd();
    copy.onclick=()=>{try{navigator.clipboard.writeText(no);copy.textContent='✔ কপি হয়েছে'}catch(e){}};
@@ -271,6 +276,11 @@ function showPhoto(v){const o=document.createElement('div'),i=new Image();o.clas
 const CB=[['বিকাশ','এজেন্ট','bk_a'],['বিকাশ','পার্সোনাল','bk_p'],['বিকাশ','মার্চেন্ট','bk_m'],['নগদ','এজেন্ট','ng_a'],['নগদ','পার্সোনাল','ng_p'],['রকেট','এজেন্ট','rk_a'],['রকেট','পার্সোনাল','rk_p'],['রকেট','মার্চেন্ট','rk_m'],['উপায়','এজেন্ট','up_a'],['উপায়','পার্সোনাল','up_p'],['ট্যাপ','এজেন্ট','tp_a'],['ট্যাপ','পার্সোনাল','tp_p'],['মোবাইল রিচার্জ ব্যালেন্স','গ্রামীণ','gp'],['মোবাইল রিচার্জ ব্যালেন্স','বাংলালিংক','bl'],['মোবাইল রিচার্জ ব্যালেন্স','রবি','rb'],['মোবাইল রিচার্জ ব্যালেন্স','সার্কেল','ct'],['মোবাইল কার্ড ও ক্যাশ','মোবাইল কার্ড (স্টক)','card'],['মোবাইল কার্ড ও ক্যাশ','হাতে নগদ ক্যাশ','cash']];
 let cashbook={},cashStore={set:async(id,d)=>{cashbook[id]=d;localStorage.setItem('cashbook',JSON.stringify(cashbook))},del:async id=>{delete cashbook[id];localStorage.setItem('cashbook',JSON.stringify(cashbook))}};
 try{cashbook=JSON.parse(localStorage.getItem('cashbook'))||{}}catch(e){}
+const commaFmt=v=>{let t=String(v).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));const neg=t.trim().startsWith('-');t=t.replace(/[^\d.]/g,'');const [i,...f]=t.split('.');const ii=i.replace(/^0+(?=\d)/,'');const g=ii.length>3?ii.slice(0,-3).replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+ii.slice(-3):ii;return (neg?'-':'')+g+(f.length?'.'+f.join('').slice(0,2):'')};
+const fmtVal=v=>v?commaFmt(v):'';
+document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches('#give,#got,#ea,.cbrow input'))return;if(t.id&&t.id.startsWith('pn_'))return;
+ const p=t.selectionStart,raw=t.value,before=raw.slice(0,p).replace(/,/g,'').length,nv=commaFmt(raw);if(nv===raw)return;t.value=nv;
+ let c=0,pos=nv.length;for(let k=0;k<nv.length;k++){if(c===before){pos=k;break}if(nv[k]!==',')c++}try{t.setSelectionRange(pos,pos)}catch(x){}});
 const n2=v=>Number(String(v).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/,/g,'').trim())||0;
 const r2=x=>Math.round(x*100)/100;
 const plText=v=>v==null?'তুলনার জন্য আগের এন্ট্রি নেই':(v>=0?'লাভ ':'ক্ষতি ')+tk(Math.abs(v));
@@ -283,8 +293,8 @@ function cbCalc(){const due=n2($('cbdue').value),adv=n2($('cbadv').value);let su
 function cbPaint(){if(!$('cbdate'))return;const c=cbCalc();
  $('cbnet').textContent=tk(c.net);
  $('cbtotal').textContent=tk(c.total);const pl=$('cbpl');pl.textContent=plText(c.pl)+(c.prev?' (আগের এন্ট্রি: '+new Date(c.prev+'T12:00').toLocaleDateString('bn-BD',{dateStyle:'medium'})+')':'');pl.style.color=c.pl==null?'':c.pl>=0?'#c8f25b':'#ff9b8e'}
-function cbLoad(){const e=cashbook[$('cbdate').value];CB.forEach(([,,k])=>$('cb_'+k).value=e&&e.items[k]?e.items[k]:'');$('cbinv').value=e&&e.invest?e.invest:'';$('cbnote').value=e?e.note||'':'';$('cbdel').hidden=!e;$('cbmsg').textContent=e?'এই তারিখের সেভ করা হিসাব দেখানো হচ্ছে।':'';
- const [ld,la]=dueAdv();$('cbdue').value=e?e.due:ld;$('cbadv').value=e?e.adv:la;
+function cbLoad(){const e=cashbook[$('cbdate').value];CB.forEach(([,,k])=>$('cb_'+k).value=e&&e.items[k]?fmtVal(e.items[k]):'');$('cbinv').value=e&&e.invest?fmtVal(e.invest):'';$('cbnote').value=e?e.note||'':'';$('cbdel').hidden=!e;$('cbmsg').textContent=e?'এই তারিখের সেভ করা হিসাব দেখানো হচ্ছে।':'';
+ const [ld,la]=dueAdv();$('cbdue').value=fmtVal(e?e.due:ld);$('cbadv').value=fmtVal(e?e.adv:la);
  $('cbdnote').textContent=e?'⏳ সেই তারিখে সেভ করা বাকি ও অগ্রিম দেখানো হচ্ছে। চাইলে বদলাতে পারেন।':'এখনকার বাকি ও অগ্রিম নিজে থেকে বসেছে। চাইলে বদলাতে পারেন।';cbPaint()}
 function cbHist(){const L=cbRows().reverse(),ul=$('cbhist');ul.replaceChildren(...L.map(e=>{const li=row(new Date(e.date+'T12:00').toLocaleDateString('bn-BD',{dateStyle:'medium'}),'মোট সম্পদ '+tk(e.total),e.pl==null?'—':plText(e.pl),e.pl==null?'':e.pl>=0?'paid':'due');li.onclick=()=>{$('cbdate').value=e.date;cbLoad();scrollTo(0,0)};return li}));
  const tot=L.reduce((a,e)=>a+(e.pl||0),0);$('cbsum').textContent=L.length>1?'সব দিনের মোট: '+plText(r2(tot)):''}
@@ -295,9 +305,9 @@ function buildCash(){const b=$('cbbody');if(b.children.length)return;
   const r=mk('div','','cbrow'),l=mk('label',lab),i=mk('input');l.htmlFor=i.id='cb_'+k;i.inputMode='decimal';i.placeholder='৳ ০';i.autocomplete='off';i.oninput=cbPaint;r.append(l,i);g.append(r)});
  const gb=mk('div','','cbg');gb.append(mk('h3','বাকির হিসাব (নিজে থেকে)'));
  for(const [lab,id] of [['মোট বাকি','cbdue'],['মোট অগ্রিম','cbadv'],['অগ্রিম সমন্বয়ের পর বাকি','cbnet']]){const r=mk('div','','cbrow'),l=mk('label',lab);let s;if(id==='cbnet'){s=mk('span','','ro')}else{s=mk('input');s.inputMode='decimal';s.oninput=cbPaint;l.htmlFor=id}s.id=id;r.append(l,s);gb.append(r)}
- const dn=mk('small');dn.id='cbdnote';const nowb=mk('button','🔄 এখনকার বাকি বসান','grow');nowb.onclick=()=>{const [x,y]=dueAdv();$('cbdue').value=x;$('cbadv').value=y;$('cbdnote').textContent='এখনকার বাকি ও অগ্রিম বসানো হয়েছে।';cbPaint()};const nr=mk('div','','row');nr.append(nowb);gb.append(dn,nr);
+ const dn=mk('small');dn.id='cbdnote';const nowb=mk('button','🔄 এখনকার বাকি বসান','grow');nowb.onclick=()=>{const [x,y]=dueAdv();$('cbdue').value=fmtVal(x);$('cbadv').value=fmtVal(y);$('cbdnote').textContent='এখনকার বাকি ও অগ্রিম বসানো হয়েছে।';cbPaint()};const nr=mk('div','','row');nr.append(nowb);gb.append(dn,nr);
  b.append(gb);
- const go=mk('div','','cbg');go.append(mk('h3','অন্যান্য'));const r1=mk('div','','cbrow'),inv=mk('input');inv.id='cbinv';inv.inputMode='decimal';inv.placeholder='৳ ০';inv.oninput=cbPaint;const l1=mk('label','মালিকের বিনিয়োগ (+) / উত্তোলন (−)');l1.htmlFor='cbinv';r1.append(l1,inv);
+ const go=mk('div','','cbg');go.append(mk('h3','অন্যান্য'));const r1=mk('div','','cbrow'),inv=mk('input');inv.id='cbinv';inv.inputMode='text';inv.placeholder='৳ ০';inv.oninput=cbPaint;const l1=mk('label','মালিকের বিনিয়োগ (+) / উত্তোলন (− আগে লিখুন)');l1.htmlFor='cbinv';r1.append(l1,inv);
  const nt=mk('input');nt.id='cbnote';nt.placeholder='নোট (ঐচ্ছিক)';nt.style.width='100%';go.append(r1,nt);b.append(go);
  const tot=mk('div','','cbtot');tot.append(mk('div','মোট সম্পদ (ওয়ালেট + রিচার্জ + কার্ড + ক্যাশ + নেট বাকি)'),mk('b','','')) ;tot.children[1].id='cbtotal';const pl=mk('div','','pl');pl.id='cbpl';tot.append(pl);b.append(tot);
  const act=mk('div','','row'),sv=mk('button','সেভ করুন','main grow'),dl=mk('button','মুছুন','due');sv.id='cbsave';dl.id='cbdel';dl.hidden=true;act.append(sv,dl);b.append(act);
@@ -310,6 +320,12 @@ function buildCash(){const b=$('cbbody');if(b.children.length)return;
  cbLoad();cbHist()}
 function showCash(){buildCash();cbLoad();cbHist()}
 function drawCashIfOpen(){if($('cbbody')&&$('cbbody').children.length){cbPaint();cbHist()}}
+const NUMS=[['বিকাশ','bk',['p','a','m']],['নগদ','ng',['p','a']],['রকেট','rk',['p','a','m']],['উপায়','up',['p','a']],['ট্যাপ','tp',['p','a']]],KL={p:'পার্সোনাল',a:'এজেন্ট',m:'মার্চেন্ট'};
+function buildPay(){const b=$('paybox');if(b.dataset.built)return;b.dataset.built=1;
+ const mk=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+ const kids=[mk('h2','পেমেন্ট নম্বর'),mk('small','যে মাধ্যমে যে নম্বর আছে শুধু সেটি লিখুন। ফাঁকা রাখলে গ্রাহক সেই অপশন দেখবে না। পার্সোনালে গ্রাহককে ১.৫% চার্জসহ অঙ্ক দেখানো হয়।')];
+ NUMS.forEach(([n,k,ts])=>{const g=mk('div','','cbg');g.append(mk('h3',n));ts.forEach(t=>{const r=mk('div','','cbrow'),l=mk('label',KL[t]),i=mk('input');i.type='tel';i.id='pn_'+k+'_'+t;i.placeholder='০১XXXXXXXXX';i.style.width='160px';l.htmlFor=i.id;r.append(l,i);g.append(r)});kids.push(g)});
+ const r=mk('div','','row'),sv=mk('button','নম্বর সেভ করুন','main grow');sv.id='paysave';r.append(sv);kids.push(r);b.replaceChildren(...kids)}
 let backupCfg=null,bTimer=null,lastBk='';
 function cashSheet(){const head=['তারিখ',...CB.map(([g,l])=>g+' '+l),'মোট বাকি','মোট অগ্রিম','সমন্বয়ের পর বাকি','বিনিয়োগ/উত্তোলন','মোট সম্পদ','লাভ/ক্ষতি','নোট'];
  return {head,rows:cbRows().map(e=>[e.date,...CB.map(([,,k])=>e.items[k]||0),e.due,e.adv,r2(e.due-e.adv),e.invest||0,e.total,e.pl==null?'':e.pl,e.note||''])}}
@@ -327,13 +343,13 @@ function drawReqs(){const box=$('reqs'),mk=(t,x,c)=>{const e=document.createElem
  box.hidden=!reqList.length;
  box.replaceChildren(...(reqList.length?[mk('h3','💰 পরিশোধের অনুরোধ')]:[]),...reqList.slice().sort((a,b)=>a.at-b.at).map(r=>{
   const w=mk('div',''),ok=mk('button','✔ নিশ্চিত','main grow'),no=mk('button','✖ বাতিল','grow'),row=mk('div','','row');w.className='req';
-  w.append(mk('b',r.name+' — '+tk(r.amount)),mk('small',r.method+' ('+(r.kind=='agent'?'এজেন্ট':'পার্সোনাল')+') • TrxID: '+r.trx+' • '+new Date(r.at).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'})));
+  w.append(mk('b',r.name+' — '+tk(r.amount)),mk('small',r.method+' ('+kindLabel(r.kind)+') • TrxID: '+r.trx+' • '+new Date(r.at).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'})));
   ok.onclick=async()=>{const c=Object.entries(people).find(([,p])=>p.sid===r.sid);
    if(!c){$('msg').textContent='এই গ্রাহক আর নেই। অনুরোধটি বাতিল করুন।';return}
    ok.disabled=no.disabled=true;
    try{await reqUpdate(r.id,'confirmed');
     const [id,p]=c;
-    if(!await save(id,{...p,tx:[...p.tx,{a:-r.amount,n:r.method+' ('+(r.kind=='agent'?'এজেন্ট':'পার্সোনাল')+') TrxID '+r.trx,d:Date.now()}]})){await reqUpdate(r.id,'pending');ok.disabled=no.disabled=false}}
+    if(!await save(id,{...p,tx:[...p.tx,{a:-r.amount,n:r.method+' ('+kindLabel(r.kind)+') TrxID '+r.trx,d:Date.now()}]})){await reqUpdate(r.id,'pending');ok.disabled=no.disabled=false}}
    catch(e){$('msg').textContent='হয়নি। আবার চেষ্টা করুন।';ok.disabled=no.disabled=false}};
   no.onclick=async()=>{no.disabled=ok.disabled=true;try{await reqUpdate(r.id,'rejected')}catch(e){no.disabled=ok.disabled=false}};
   row.append(ok,no);w.append(row);return w}));
@@ -354,6 +370,7 @@ function notify(p,tx){
  wa.href='https://wa.me/'+n.replace(/^0/,'880')+'?text='+encodeURIComponent(text);wa.target='_blank';wa.rel='noopener';
  skip.onclick=()=>o.remove();sms.onclick=wa.onclick=()=>setTimeout(()=>o.remove(),500);
  r.append(sms,wa,skip);c.append(mk('h2','গ্রাহককে জানান'),pre,r);o.append(c);document.body.append(o)}
+const kindLabel=k=>k=='agent'?'এজেন্ট':k=='merchant'?'মার্চেন্ট':'পার্সোনাল';
 const faces={};
 const face=id=>faces[id]||(faces[id]=Promise.resolve(photo.get(id)).catch(()=>{delete faces[id]}));
 function entryRow(t,b){
@@ -469,10 +486,15 @@ else{
    try{await bkDoc.set({url,key});backupCfg={url,key};lastBk='';$('bkmsg').textContent='সেভ হয়েছে। ব্যাকআপ পাঠানো হচ্ছে…';runBackup(true)}catch(e){$('bkmsg').textContent='সেভ হয়নি।'}};
   $('bknow').onclick=()=>backupCfg?runBackup(true):$('bkmsg').textContent='আগে লিংক ও কোড সেভ করুন।';
   $('paybox').hidden=false;
-  fs.collection('shops').doc(u.uid).get().then(r=>{const c=r.data()||{};$('pn').value=c.personal||'01754706913';$('an').value=c.agent||'01705311391'}).catch(()=>{});
-  $('paysave').onclick=()=>{const f=v=>v.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,''),a=f($('pn').value),b=f($('an').value);
-   if(a.length!==11||b.length!==11){$('setmsg').textContent='দুটি নম্বরই ১১ সংখ্যার হতে হবে।';return}
-   fs.collection('shops').doc(u.uid).set({personal:a,agent:b}).then(()=>$('setmsg').textContent='পেমেন্ট নম্বর সেভ হয়েছে।').catch(()=>$('setmsg').textContent='সেভ হয়নি।')};
+  buildPay();
+  fs.collection('shops').doc(u.uid).get().then(r=>{const c=r.data()||{};
+   NUMS.forEach(([,k,ts])=>ts.forEach(t=>{$('pn_'+k+'_'+t).value=c.nums?(c.nums[k+'_'+t]||''):(t==='p'?c.personal||'01754706913':t==='a'?c.agent||'01705311391':'')}))}).catch(()=>{});
+  $('paysave').onclick=()=>{const f=v=>v.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,''),nums={};let bad=false;
+   NUMS.forEach(([,k,ts])=>ts.forEach(t=>{const v=f($('pn_'+k+'_'+t).value);if(v){if(v.length!==11)bad=true;nums[k+'_'+t]=v}}));
+   if(bad){$('setmsg').textContent='প্রতিটি নম্বর ১১ সংখ্যার হতে হবে।';return}
+   const vals=Object.keys(nums);if(!vals.length){$('setmsg').textContent='কমপক্ষে একটি নম্বর দিন।';return}
+   const first=t=>nums[vals.find(x=>x.endsWith('_'+t))]||'';
+   fs.collection('shops').doc(u.uid).set({personal:first('p'),agent:first('a'),nums}).then(()=>$('setmsg').textContent='পেমেন্ট নম্বর সেভ হয়েছে।').catch(()=>$('setmsg').textContent='সেভ হয়নি।')};
   reqUpdate=(id,st)=>fs.collection('requests').doc(id).update({status:st});
   stop2=fs.collection('requests').where('owner','==',u.uid).where('status','==','pending').onSnapshot(q=>{reqList=q.docs.map(d=>({id:d.id,...d.data()}));drawReqs()},()=>{});
   const cbCol=fs.collection('shops').doc(u.uid).collection('cashbook');
@@ -616,4 +638,15 @@ $('pin').addEventListener('input',()=>{const v=$('pin').value.replace(/[০-৯]
 $('cashbtn').onclick=()=>{tab(false);open(null);$('app').classList.add('c');showCash()};
 const dockPaint=()=>{const c=$('app').classList,m=c.contains('s')?'gear':c.contains('a')?'new':c.contains('c')?'cashbtn':'homebtn';['homebtn','cashbtn','new','gear'].forEach(id=>$(id).classList.toggle('on',id===m))};
 setInterval(dockPaint,250);dockPaint();
+{const mk=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+ const gate=mk('div','','cbg'),sec=mk('div');gate.id='gate';sec.id='secbox';sec.hidden=true;gate.hidden=true;
+ const gp=mk('input');gp.id='gpw';gp.type='text';gp.name='gpw-x';gp.autocomplete='off';gp.placeholder='অ্যাকাউন্টের পাসওয়ার্ড';gp.style.cssText='-webkit-text-security:disc;width:100%';gp.setAttribute('data-lpignore','true');
+ const go=mk('button','🔓 খুলুন','main grow'),gm=mk('p');gm.setAttribute('role','status');const r1=mk('div','','row'),r2=mk('div','','row');r1.append(gp);r2.append(go);
+ gate.append(mk('h3','🔒 নিরাপদ অপশন'),mk('small','Google Sheet লিংক ও পাসওয়ার্ড পরিবর্তন দেখতে অ্যাকাউন্টের পাসওয়ার্ড দিন।'),r1,r2,gm);
+ sec.append($('bkbox'),$('pwbox'));$('setmsg').before(gate,sec);
+ let open=false;
+ const unlock=async()=>{if(!(window.firebase&&firebase.apps.length&&firebase.auth().currentUser))return;const u=firebase.auth().currentUser;go.disabled=true;gm.textContent='যাচাই হচ্ছে…';
+  try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,gp.value));open=true;gp.value='';gm.textContent=''}catch(e){gm.textContent='পাসওয়ার্ড ভুল।'}go.disabled=false};
+ go.onclick=unlock;gp.onkeydown=e=>{if(e.key==='Enter')unlock()};
+ setInterval(()=>{if(open&&!$('app').classList.contains('s'))open=false;sec.hidden=!open;gate.hidden=open||$('bkbox').hidden},250)}
 </script>
