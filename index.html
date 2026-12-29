@@ -276,14 +276,16 @@ const r2=x=>Math.round(x*100)/100;
 const plText=v=>v==null?'তুলনার জন্য আগের এন্ট্রি নেই':(v>=0?'লাভ ':'ক্ষতি ')+tk(Math.abs(v));
 function cbRows(){const ds=Object.keys(cashbook).sort();let prev=null;return ds.map(d=>{const e=cashbook[d],pl=prev?r2(e.total-prev.total-(e.invest||0)):null;prev=e;return {...e,date:d,pl}})}
 function dueAdv(){const L=Object.values(people);return [r2(L.reduce((a,p)=>a+Math.max(0,bal(p)),0)),r2(L.reduce((a,p)=>a+Math.max(0,-bal(p)),0))]}
-function cbCalc(){const [due,adv]=dueAdv();let sum=0;const items={};CB.forEach(([,,k])=>{const v=n2($('cb_'+k).value);items[k]=v;sum+=v});
+function cbCalc(){const due=n2($('cbdue').value),adv=n2($('cbadv').value);let sum=0;const items={};CB.forEach(([,,k])=>{const v=n2($('cb_'+k).value);items[k]=v;sum+=v});
  const date=$('cbdate').value,net=r2(due-adv),total=r2(sum+net),invest=n2($('cbinv').value);
  const prev=Object.keys(cashbook).filter(d=>d<date).sort().pop(),pl=prev?r2(total-cashbook[prev].total-invest):null;
  return {date,items,due,adv,net,invest,total,pl,prev,sum}}
 function cbPaint(){if(!$('cbdate'))return;const c=cbCalc();
- $('cbdue').textContent=tk(c.due);$('cbadv').textContent=tk(c.adv);$('cbnet').textContent=tk(c.net);
+ $('cbnet').textContent=tk(c.net);
  $('cbtotal').textContent=tk(c.total);const pl=$('cbpl');pl.textContent=plText(c.pl)+(c.prev?' (আগের এন্ট্রি: '+new Date(c.prev+'T12:00').toLocaleDateString('bn-BD',{dateStyle:'medium'})+')':'');pl.style.color=c.pl==null?'':c.pl>=0?'#c8f25b':'#ff9b8e'}
-function cbLoad(){const e=cashbook[$('cbdate').value];CB.forEach(([,,k])=>$('cb_'+k).value=e&&e.items[k]?e.items[k]:'');$('cbinv').value=e&&e.invest?e.invest:'';$('cbnote').value=e?e.note||'':'';$('cbdel').hidden=!e;$('cbmsg').textContent=e?'এই তারিখের সেভ করা হিসাব দেখানো হচ্ছে।':'';cbPaint()}
+function cbLoad(){const e=cashbook[$('cbdate').value];CB.forEach(([,,k])=>$('cb_'+k).value=e&&e.items[k]?e.items[k]:'');$('cbinv').value=e&&e.invest?e.invest:'';$('cbnote').value=e?e.note||'':'';$('cbdel').hidden=!e;$('cbmsg').textContent=e?'এই তারিখের সেভ করা হিসাব দেখানো হচ্ছে।':'';
+ const [ld,la]=dueAdv();$('cbdue').value=e?e.due:ld;$('cbadv').value=e?e.adv:la;
+ $('cbdnote').textContent=e?'⏳ সেই তারিখে সেভ করা বাকি ও অগ্রিম দেখানো হচ্ছে। চাইলে বদলাতে পারেন।':'এখনকার বাকি ও অগ্রিম নিজে থেকে বসেছে। চাইলে বদলাতে পারেন।';cbPaint()}
 function cbHist(){const L=cbRows().reverse(),ul=$('cbhist');ul.replaceChildren(...L.map(e=>{const li=row(new Date(e.date+'T12:00').toLocaleDateString('bn-BD',{dateStyle:'medium'}),'মোট সম্পদ '+tk(e.total),e.pl==null?'—':plText(e.pl),e.pl==null?'':e.pl>=0?'paid':'due');li.onclick=()=>{$('cbdate').value=e.date;cbLoad();scrollTo(0,0)};return li}));
  const tot=L.reduce((a,e)=>a+(e.pl||0),0);$('cbsum').textContent=L.length>1?'সব দিনের মোট: '+plText(r2(tot)):''}
 function buildCash(){const b=$('cbbody');if(b.children.length)return;
@@ -292,7 +294,8 @@ function buildCash(){const b=$('cbbody');if(b.children.length)return;
  let g=null,gn='';CB.forEach(([grp,lab,k])=>{if(grp!==gn){gn=grp;g=mk('div','','cbg');g.append(mk('h3',grp));b.append(g)}
   const r=mk('div','','cbrow'),l=mk('label',lab),i=mk('input');l.htmlFor=i.id='cb_'+k;i.inputMode='decimal';i.placeholder='৳ ০';i.autocomplete='off';i.oninput=cbPaint;r.append(l,i);g.append(r)});
  const gb=mk('div','','cbg');gb.append(mk('h3','বাকির হিসাব (নিজে থেকে)'));
- for(const [lab,id] of [['মোট বাকি','cbdue'],['মোট অগ্রিম','cbadv'],['অগ্রিম সমন্বয়ের পর বাকি','cbnet']]){const r=mk('div','','cbrow'),s=mk('span','','ro');s.id=id;r.append(mk('label',lab),s);gb.append(r)}
+ for(const [lab,id] of [['মোট বাকি','cbdue'],['মোট অগ্রিম','cbadv'],['অগ্রিম সমন্বয়ের পর বাকি','cbnet']]){const r=mk('div','','cbrow'),l=mk('label',lab);let s;if(id==='cbnet'){s=mk('span','','ro')}else{s=mk('input');s.inputMode='decimal';s.oninput=cbPaint;l.htmlFor=id}s.id=id;r.append(l,s);gb.append(r)}
+ const dn=mk('small');dn.id='cbdnote';const nowb=mk('button','🔄 এখনকার বাকি বসান','grow');nowb.onclick=()=>{const [x,y]=dueAdv();$('cbdue').value=x;$('cbadv').value=y;$('cbdnote').textContent='এখনকার বাকি ও অগ্রিম বসানো হয়েছে।';cbPaint()};const nr=mk('div','','row');nr.append(nowb);gb.append(dn,nr);
  b.append(gb);
  const go=mk('div','','cbg');go.append(mk('h3','অন্যান্য'));const r1=mk('div','','cbrow'),inv=mk('input');inv.id='cbinv';inv.inputMode='decimal';inv.placeholder='৳ ০';inv.oninput=cbPaint;const l1=mk('label','মালিকের বিনিয়োগ (+) / উত্তোলন (−)');l1.htmlFor='cbinv';r1.append(l1,inv);
  const nt=mk('input');nt.id='cbnote';nt.placeholder='নোট (ঐচ্ছিক)';nt.style.width='100%';go.append(r1,nt);b.append(go);
@@ -316,7 +319,7 @@ async function runBackup(manual){if(!backupCfg||!backupCfg.url)return;
  const pl=backupPayload(),h=JSON.stringify([pl.customers,pl.cash]);if(!manual&&h===lastBk)return;
  $('bkmsg').textContent='ব্যাকআপ হচ্ছে…';
  try{const r=await fetch(backupCfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(pl)}),j=await r.json();
-  if(j.ok){lastBk=h;$('bkmsg').textContent='✔ শেষ ব্যাকআপ: '+fdt(Date.now())+' ('+j.customers.toLocaleString('bn-BD')+' জন)'}else $('bkmsg').textContent='ব্যাকআপ হয়নি: '+(j.error||'')}
+  if(j.ok){lastBk=h;$('bkmsg').textContent='✔ শেষ ব্যাকআপ: '+fdt(Date.now())+' ('+j.customers.toLocaleString('bn-BD')+' জন'+(j.cash>=0?', ক্যাশ '+j.cash.toLocaleString('bn-BD')+' দিন':'')+')'+(j.cash===undefined?' — ⚠️ Apps Script পুরনো সংস্করণ। নতুন কোড বসিয়ে Deploy → Manage deployments → ✏️ → New version → Deploy করুন।':'')}else $('bkmsg').textContent='ব্যাকআপ হয়নি: '+(j.error||'')}
  catch(e){$('bkmsg').textContent='ব্যাকআপ হয়নি। লিংক ও ইন্টারনেট দেখুন।'}}
 function queueBackup(){if(!backupCfg||!backupCfg.url)return;clearTimeout(bTimer);bTimer=setTimeout(()=>runBackup(false),8000)}
 let reqList=[],reqUpdate=async()=>{};
