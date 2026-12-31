@@ -196,7 +196,8 @@ if(location.hash.startsWith('#c=')){
  try{firebase.firestore().collection('shares').doc(location.hash.slice(3)).onSnapshot(x=>{
   const d=x.data();if(!d){bad();return}
   if(!viewLogged){viewLogged=true;const sid=location.hash.slice(3),k='v_'+sid;let last=0;try{last=Number(localStorage.getItem(k))||0}catch(e){}
-   if(Date.now()-last>1800000)setTimeout(()=>{const au=firebase.auth().currentUser;if(au&&au.uid===d.owner)return;
+   let own=false;try{own=!!localStorage.getItem('owner_device')}catch(e){}
+   if(!own&&Date.now()-last>1800000)setTimeout(()=>{const au=firebase.auth().currentUser;if(au&&au.uid===d.owner)return;
     firebase.firestore().collection('views').doc(sid).set({owner:d.owner,at:Date.now(),n:firebase.firestore.FieldValue.increment(1)},{merge:true}).then(()=>{try{localStorage.setItem(k,Date.now())}catch(e){}}).catch(()=>{})},1500)}
   if(!cfgLoaded){cfgLoaded=true;firebase.firestore().collection('shops').doc(d.owner).get().then(r=>{if(r.exists)cfg={...cfg,...r.data()}}).catch(()=>{})}
   const h=document.createElement('header');const tel=el('a','মোবাইল: ০১৭৫৪৭০৬৯১৩');tel.href='tel:01754706913';tel.style.color='inherit';
@@ -375,13 +376,13 @@ function notify(p,tx){
  skip.onclick=()=>o.remove();sms.onclick=wa.onclick=()=>{markSent(cur);setTimeout(()=>o.remove(),500)};
  r.append(sms,wa,skip);c.append(mk('h2','গ্রাহককে জানান'),pre,r);o.append(c);document.body.append(o)}
 let viewsMap={};
-const vmark=p=>{const v=viewsMap[p.sid];return v&&v.n?' • 👁 দেখেছেন':p.sent?' • 📤 পাঠানো':''};
+const vmark=p=>{const v=viewsMap[p.sid];return v&&v.at?' • 👁 দেখেছেন':''};
 function markSent(id){const p=people[id];if(p)save(id,{...p,sent:Date.now()})}
 function viewStatus(p){const el=$('viewst');el.style.color='';
  if(!p.sid){el.textContent='';return}
- const v=viewsMap[p.sid],last=p.tx.length?p.tx[p.tx.length-1].d:0;
- if(v&&v.n){el.style.color='var(--green)';el.textContent='👁 গ্রাহক দেখেছেন: '+fdt(v.at)+' ('+v.n.toLocaleString('bn-BD')+' বার)'+(p.sent?' • আপনি পাঠিয়েছেন: '+fdt(p.sent):'')+(last>v.at?' • ⚠️ নতুন এন্ট্রির পর দেখেননি':'')}
- else el.textContent=p.sent?'📤 লিংক পাঠানো হয়েছে: '+fdt(p.sent)+' — গ্রাহক এখনো দেখেননি':'লিংক এখনো পাঠানো হয়নি।'}
+ const v=viewsMap[p.sid];
+ if(v&&v.at){el.style.color='var(--green)';el.textContent='👁 গ্রাহক শেষ দেখেছেন: '+fdt(v.at)}
+ else el.textContent='গ্রাহক এখনো লিংক খোলেননি।'}
 const kindLabel=k=>k=='agent'?'এজেন্ট':k=='merchant'?'মার্চেন্ট':'পার্সোনাল';
 const faces={};
 const face=id=>faces[id]||(faces[id]=Promise.resolve(photo.get(id)).catch(()=>{delete faces[id]}));
@@ -470,7 +471,7 @@ $('go').onclick=()=>{
 };
 $('pin').onkeydown=e=>{if(e.key=='Enter')$('go').click()};
 const fresh=()=>{try{return Date.now()-Number(localStorage.getItem('seen'))<300000}catch(e){return false}};
-const seen=()=>{try{localStorage.setItem('seen',Date.now())}catch(e){}};
+const seen=()=>{try{localStorage.setItem('seen',Date.now());localStorage.setItem('owner_device','1')}catch(e){}};
 const idle=()=>{if(!$('app').hidden&&!fresh())lock()};
 for(const n of ['pointerdown','keydown','input','scroll'])addEventListener(n,()=>{idle();if(!$('app').hidden)seen()},true);
 document.addEventListener('visibilitychange',idle);setInterval(idle,10000);
@@ -489,7 +490,7 @@ else{
  auth.onAuthStateChanged(u=>{
   if(stop)stop();if(stop2)stop2();if(stop3)stop3();if(stop4)stop4();cashbook={};viewsMap={};reqList=[];drawReqs();
   if(!u){view(false);$('msg').textContent='লগইন করুন।';return}
-  view(true);
+  view(true);try{localStorage.setItem('owner_device','1')}catch(e){}
   $('bkbox').hidden=false;
   const bkDoc=fs.collection('shops').doc(u.uid).collection('private').doc('backup');
   bkDoc.get().then(r=>{backupCfg=r.exists?r.data():null;if(backupCfg){$('bkurl').value=backupCfg.url||'';$('bkkey').value=backupCfg.key||'';queueBackup()}}).catch(()=>{});
