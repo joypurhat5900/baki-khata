@@ -151,6 +151,7 @@ header.sign h1{font-size:1.9rem;line-height:1.3;color:#c8f25b;text-shadow:2px 2p
 <section id="one" hidden>
 <div class="row"><button id="back" aria-label="ফিরে যান">←</button><img id="face" alt="ক্রেতার ছবি" hidden><h2 id="who" class="grow"></h2><button id="ce">✏️ এডিট</button></div>
 <div class="row"><a id="share" class="btn main grow" target="_blank" rel="noopener" hidden>🔗 লিংক পাঠান</a><button id="stmt" class="main grow">📄 স্টেটমেন্ট</button></div>
+<p id="viewst"></p>
 <p id="bal"></p>
 <div class="row"><a id="call" class="btn grow">📞 কল</a><a id="wa" class="btn grow" target="_blank" rel="noopener">🔔 তাগাদা</a></div>
 <div class="row"><input id="give" inputmode="decimal" placeholder="৳ দিলাম"><input id="got" inputmode="decimal" placeholder="৳ পেলাম"></div>
@@ -187,13 +188,16 @@ if(location.hash.startsWith('#c=')){
  const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
  const tk=n=>'৳'+n.toLocaleString('bn-BD'),m=document.createElement('main');
  const bals=d=>{let run=d.bal;const out=[];for(let i=d.tx.length-1;i>=0;i--){const t=d.tx[i],b=typeof t.b==='number'?t.b:run;out.unshift({...t,b});run=Math.round((b-t.a)*100)/100}return out};
- let cfg={personal:'01754706913',agent:'01705311391'},cfgLoaded=false;
+ let cfg={personal:'01754706913',agent:'01705311391'},cfgLoaded=false,viewLogged=false;
  const MK={'বিকাশ':'bk','নগদ':'ng','রকেট':'rk','উপায়':'up','ট্যাপ':'tp'},KK={personal:'p',agent:'a',merchant:'m'};
  const numFor=(m,k)=>cfg.nums?(cfg.nums[MK[m]+'_'+KK[k]]||''):(k=='personal'?cfg.personal:k=='agent'?cfg.agent:''),METHODS=['বিকাশ','নগদ','রকেট','উপায়','ট্যাপ'],avail=m=>['personal','agent','merchant'].filter(k=>numFor(m,k));
  m.textContent='হিসাব আনা হচ্ছে…';document.querySelectorAll('main').forEach(x=>x.remove());document.body.append(m);
  const bad=()=>m.textContent='হিসাব পাওয়া যায়নি। ইন্টারনেট দেখুন বা দোকানদারকে জানান।';
  try{firebase.firestore().collection('shares').doc(location.hash.slice(3)).onSnapshot(x=>{
   const d=x.data();if(!d){bad();return}
+  if(!viewLogged){viewLogged=true;const sid=location.hash.slice(3),k='v_'+sid;let last=0;try{last=Number(localStorage.getItem(k))||0}catch(e){}
+   if(Date.now()-last>1800000)setTimeout(()=>{const au=firebase.auth().currentUser;if(au&&au.uid===d.owner)return;
+    firebase.firestore().collection('views').doc(sid).set({owner:d.owner,at:Date.now(),n:firebase.firestore.FieldValue.increment(1)},{merge:true}).then(()=>{try{localStorage.setItem(k,Date.now())}catch(e){}}).catch(()=>{})},1500)}
   if(!cfgLoaded){cfgLoaded=true;firebase.firestore().collection('shops').doc(d.owner).get().then(r=>{if(r.exists)cfg={...cfg,...r.data()}}).catch(()=>{})}
   const h=document.createElement('header');const tel=el('a','মোবাইল: ০১৭৫৪৭০৬৯১৩');tel.href='tel:01754706913';tel.style.color='inherit';
   h.append(el('h1','কিবরিয়া ভ্যারাইটি স্টোর'),el('div','ঠিকানা: ক্যাডেট কলেজ মোড়, নেসকো অফিসের সামনে, জয়পুরহাট।'),tel);h.style.textAlign='center';h.className='sign';
@@ -368,8 +372,16 @@ function notify(p,tx){
  const r=mk('div','','row'),sms=mk('a','💬 SMS','btn main grow'),wa=mk('a','WhatsApp','btn grow'),skip=mk('button','বাদ দিন','grow');
  sms.href='sms:'+n+'?&body='+encodeURIComponent(text);
  wa.href='https://wa.me/'+n.replace(/^0/,'880')+'?text='+encodeURIComponent(text);wa.target='_blank';wa.rel='noopener';
- skip.onclick=()=>o.remove();sms.onclick=wa.onclick=()=>setTimeout(()=>o.remove(),500);
+ skip.onclick=()=>o.remove();sms.onclick=wa.onclick=()=>{markSent(cur);setTimeout(()=>o.remove(),500)};
  r.append(sms,wa,skip);c.append(mk('h2','গ্রাহককে জানান'),pre,r);o.append(c);document.body.append(o)}
+let viewsMap={};
+const vmark=p=>{const v=viewsMap[p.sid];return v&&v.n?' • 👁 দেখেছেন':p.sent?' • 📤 পাঠানো':''};
+function markSent(id){const p=people[id];if(p)save(id,{...p,sent:Date.now()})}
+function viewStatus(p){const el=$('viewst');el.style.color='';
+ if(!p.sid){el.textContent='';return}
+ const v=viewsMap[p.sid],last=p.tx.length?p.tx[p.tx.length-1].d:0;
+ if(v&&v.n){el.style.color='var(--green)';el.textContent='👁 গ্রাহক দেখেছেন: '+fdt(v.at)+' ('+v.n.toLocaleString('bn-BD')+' বার)'+(p.sent?' • আপনি পাঠিয়েছেন: '+fdt(p.sent):'')+(last>v.at?' • ⚠️ নতুন এন্ট্রির পর দেখেননি':'')}
+ else el.textContent=p.sent?'📤 লিংক পাঠানো হয়েছে: '+fdt(p.sent)+' — গ্রাহক এখনো দেখেননি':'লিংক এখনো পাঠানো হয়নি।'}
 const kindLabel=k=>k=='agent'?'এজেন্ট':k=='merchant'?'মার্চেন্ট':'পার্সোনাল';
 const faces={};
 const face=id=>faces[id]||(faces[id]=Promise.resolve(photo.get(id)).catch(()=>{delete faces[id]}));
@@ -395,7 +407,7 @@ function draw(){
  $('total').textContent=tk(all.reduce((s,p)=>s+Math.max(0,bal(p)),0));$('owe').textContent=tk(all.reduce((s,p)=>s+Math.max(0,-bal(p)),0));$('count').textContent='ক্রেতা '+all.length.toLocaleString('bn-BD')+' জন';
  const q=$('find').value.trim().toLowerCase();
  const items=Object.entries(people).filter(([,p])=>(p.name+' '+p.phone).toLowerCase().includes(q)).sort((a,b)=>bal(b[1])-bal(a[1]));
- $('list').replaceChildren(...items.map(([id,p])=>{const li=row(p.name,p.phone,label(bal(p)),bal(p)>0?'due':'paid');const av=document.createElement('span');av.className='av';av.textContent=[...p.name][0];if(p.pic)face(p.pic).then(v=>{if(v){av.textContent='';av.style.background='center/cover url('+v+')'}});li.prepend(av);li.tabIndex=0;li.onclick=()=>open(id);li.onkeydown=e=>{if(e.key=='Enter')open(id)};return li}));
+ $('list').replaceChildren(...items.map(([id,p])=>{const li=row(p.name,p.phone+vmark(p),label(bal(p)),bal(p)>0?'due':'paid');const av=document.createElement('span');av.className='av';av.textContent=[...p.name][0];if(p.pic)face(p.pic).then(v=>{if(v){av.textContent='';av.style.background='center/cover url('+v+')'}});li.prepend(av);li.tabIndex=0;li.onclick=()=>open(id);li.onkeydown=e=>{if(e.key=='Enter')open(id)};return li}));
  if(!items.length)$('list').textContent=q?'কাউকে পাওয়া যায়নি।':'এখনো কোনো ক্রেতা নেই। উপরে নাম লিখে যোগ করুন।';
  const p=people[cur];
  $('home').hidden=!!p;$('one').hidden=!p;
@@ -404,6 +416,7 @@ function draw(){
  $('face').hidden=true;if(p.pic){const id=cur;face(p.pic).then(v=>{if(v&&cur===id){$('face').src=v;$('face').hidden=false;$('face').onclick=()=>showPhoto(v)}})}
  const n2=p.phone.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'').replace(/^0/,'880');
  $('share').hidden=!p.sid;$('share').href='https://wa.me/'+n2+'?text='+encodeURIComponent('আপনার বাকির হিসাব: '+location.href.split('#')[0]+'#c='+p.sid);
+ viewStatus(p);
  let n=p.phone.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'');if(n.startsWith('0'))n='88'+n;
  $('call').hidden=!n;$('call').href='tel:+'+n;
  const tg=[SHOP,'প্রিয় '+p.name+',','মোট বাকি: '+tk(Math.max(0,bal(p))),'দয়া করে পরিশোধ করুন।'];
@@ -465,7 +478,7 @@ if(saved&&fresh()){$('lock').hidden=true;$('app').hidden=false}else lock();
 if(!FB.apiKey)local();
 else if(!window.firebase)$('msg').textContent='ইন্টারনেট সংযোগ দেখে পেজটি আবার খুলুন।';
 else{
- const auth=firebase.auth(),fs=firebase.firestore();let stop=null,stop2=null,stop3=null;
+ const auth=firebase.auth(),fs=firebase.firestore();let stop=null,stop2=null,stop3=null,stop4=null;
  const view=on=>{$('login').hidden=on;$('home').hidden=!on;$('one').hidden=true;$('out').hidden=!on};
  const creds=()=>[$('email').value.trim(),$('pass').value];
  const fail=e=>$('msg').textContent='হয়নি। ইমেইল ও পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) দেখুন। '+(e.code||'');
@@ -474,7 +487,7 @@ else{
  $('forgot').onclick=()=>auth.sendPasswordResetEmail(creds()[0]).then(()=>$('msg').textContent='ইমেইল দেখুন।').catch(fail);
  $('out').onclick=()=>auth.signOut().then(()=>location.reload());
  auth.onAuthStateChanged(u=>{
-  if(stop)stop();if(stop2)stop2();if(stop3)stop3();cashbook={};reqList=[];drawReqs();
+  if(stop)stop();if(stop2)stop2();if(stop3)stop3();if(stop4)stop4();cashbook={};viewsMap={};reqList=[];drawReqs();
   if(!u){view(false);$('msg').textContent='লগইন করুন।';return}
   view(true);
   $('bkbox').hidden=false;
@@ -500,6 +513,7 @@ else{
   const cbCol=fs.collection('shops').doc(u.uid).collection('cashbook');
   cashStore={set:(id,d)=>cbCol.doc(id).set(d),del:id=>cbCol.doc(id).delete()};
   stop3=cbCol.onSnapshot(q=>{cashbook={};q.docs.forEach(d=>cashbook[d.id]=d.data());drawCashIfOpen();queueBackup()},()=>{});
+  stop4=fs.collection('views').where('owner','==',u.uid).onSnapshot(q=>{viewsMap={};q.docs.forEach(d=>viewsMap[d.id]=d.data());draw()},()=>{});
   const pics=fs.collection('photos');
   photo={put:(id,data)=>pics.doc(id).set({owner:u.uid,data}),get:async id=>(await pics.doc(id).get()).data()?.data,del:id=>pics.doc(id).delete()};
   const base=fs.collection('shops/'+u.uid+'/customers'),share=id=>fs.collection('shares').doc(id);
@@ -649,4 +663,5 @@ setInterval(dockPaint,250);dockPaint();
   try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,gp.value));open=true;gp.value='';gm.textContent=''}catch(e){gm.textContent='পাসওয়ার্ড ভুল।'}go.disabled=false};
  go.onclick=unlock;gp.onkeydown=e=>{if(e.key==='Enter')unlock()};
  setInterval(()=>{if(open&&!$('app').classList.contains('s'))open=false;sec.hidden=!open;gate.hidden=open||$('bkbox').hidden},250)}
+$('share').addEventListener('click',()=>markSent(cur));$('wa').addEventListener('click',()=>markSent(cur));
 </script>
